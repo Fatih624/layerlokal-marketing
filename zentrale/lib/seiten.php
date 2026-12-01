@@ -124,10 +124,8 @@ function seite_pino(): void
     $charaktere = charaktere_laden();
     $abschnitte = [];
     foreach (PINO_ABSCHNITTE as $a) {
-        $dateien = dateien_aus($a['quellen'], !empty($a['flach']), $a['weglassen'] ?? '');
-        if ($dateien) {
-            $abschnitte[] = ['titel' => $a['titel'], 'ordner' => $a['ordner'], 'text' => $a['text'], 'karten' => karten($dateien)];
-        }
+        $dateien = [...dateien_aus($a['quellen'], !empty($a['flach']), $a['weglassen'] ?? ''), ...eigene_dateien($a['titel'])];
+        $abschnitte[] = ['titel' => $a['titel'], 'anker' => gruppe_anker($a['titel']), 'ordner' => $a['ordner'], 'text' => $a['text'], 'karten' => karten($dateien)];
     }
     $folgen = [];
     foreach (FOLGEN as $nr => $f) {

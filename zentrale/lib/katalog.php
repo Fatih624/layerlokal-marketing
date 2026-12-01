@@ -15,7 +15,57 @@ const AMPEL = [
     'gelb' => ['Gelb', 'Brauchbar, weiterverfolgen', 1],
     'offen' => ['Offen', 'Noch nicht bewertet', 2],
     'rot' => ['Rot', 'Ignorieren', 3],
+    'weg' => ['Ausgeblendet', 'Aus der Zentrale entfernt', 4],
 ];
+
+/** Namen aller Charaktere aus katalog.json. */
+function charakter_namen(): array
+{
+    static $namen = null;
+    if ($namen === null) {
+        $datei = repo_datei(KATALOG_DATEI);
+        $k = $datei !== null ? json_decode((string) file_get_contents($datei), true) : null;
+        $namen = is_array($k) ? array_values(array_filter(array_keys($k), static fn ($n) => !str_starts_with((string) $n, '_'))) : [];
+    }
+    return $namen;
+}
+
+/** Wohin eigene Dateien gehören können: Charaktere und die übrigen Bereiche unter „Pino und Serie“. */
+function gruppen_namen(): array
+{
+    return [...charakter_namen(), ...array_column(PINO_ABSCHNITTE, 'titel')];
+}
+
+/** Sprungmarke einer Gruppe auf /pino. */
+function gruppe_anker(string $gruppe): string
+{
+    $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower(strtr($gruppe, ['ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'ß' => 'ss', 'Ä' => 'ae', 'Ö' => 'oe', 'Ü' => 'ue']))), '-');
+    return (in_array($gruppe, charakter_namen(), true) ? 'figur-' : 'gruppe-') . $slug;
+}
+
+/** Eigene, in der Zentrale hochgeladene Dateien einer Gruppe als Datei-Einträge (wie dateien_aus). */
+function eigene_dateien(string $gruppe): array
+{
+    $abfrage = db()->prepare('SELECT * FROM figurdateien WHERE gruppe = ? ORDER BY id');
+    $abfrage->execute([$gruppe]);
+    $ergebnis = [];
+    foreach ($abfrage->fetchAll() as $z) {
+        $pfad = upload_pfad((string) $z['datei']);
+        if ($pfad === null) {
+            continue;
+        }
+        $url = '/upload/figurdateien/' . (int) $z['id'] . '/datei';
+        $ergebnis[] = [
+            'name' => $z['titel'] . '.' . pathinfo((string) $z['datei'], PATHINFO_EXTENSION),
+            'pfad' => 'upload:' . (int) $z['id'],
+            'groesse' => (int) filesize($pfad),
+            'bild' => in_array(strtolower(pathinfo((string) $z['datei'], PATHINFO_EXTENSION)), BILD_ENDUNGEN, true),
+            'url' => $url, 'vorschau' => $url, 'laden' => $url . '?download=1',
+            'upload_id' => (int) $z['id'], 'bereich' => (string) $z['bereich'], 'titel_upload' => (string) $z['titel'],
+        ];
+    }
+    return $ergebnis;
+}
 
 function datei_typ(string $name): string
 {
@@ -60,7 +110,11 @@ function karten(array $dateien, array $vorgaben = []): array
         $ampel = $gespeichert[$d['pfad']] ?? ($v['ampel'] ?? 'offen');
         $karten[] = $d + [
             'typ' => datei_typ($d['name']),
-            'titel' => ($v['titel'] ?? '') !== '' ? $v['titel'] : datei_titel($d['name']),
+            'titel' => ($v['titel'] ?? '') !== '' ? $v['titel'] : ($d['titel_upload'] ?? datei_titel($d['name'])),
+            'url' => $d['url'] ?? datei_url($d['pfad']),
+            'vorschau' => $d['vorschau'] ?? vorschau_url($d['pfad']),
+            'laden' => $d['laden'] ?? datei_url($d['pfad'], true),
+            'upload_id' => $d['upload_id'] ?? null,
             'ampel' => isset(AMPEL[$ampel]) ? $ampel : 'offen',
             'endung' => strtoupper(pathinfo($d['name'], PATHINFO_EXTENSION)),
             'pos' => $i,
@@ -84,8 +138,9 @@ function charaktere_laden(): array
             continue;
         }
         $benutzt = [];
-        $bereiche = [];
+        $sammlung = []; // Name => [text, dateien, vorgaben]
         foreach ($figur['bereiche'] ?? [] as $b) {
+            $bname = (string) ($b['name'] ?? '');
             $vorgaben = [];
             $pfade = [];
             foreach ($b['dateien'] ?? [] as $eintrag) {
@@ -97,13 +152,21 @@ function charaktere_laden(): array
                 $pfade[] = $b['ordner'];
             }
             $dateien = dateien_aus($pfade);
-            if (!$dateien) {
-                continue;
-            }
             foreach ($dateien as $d) {
                 $benutzt[$d['pfad']] = true;
             }
-            $bereiche[] = ['name' => (string) ($b['name'] ?? ''), 'text' => (string) ($b['text'] ?? ''), 'karten' => karten($dateien, $vorgaben)];
+            $sammlung[$bname] = ['text' => (string) ($b['text'] ?? ''), 'dateien' => $dateien, 'vorgaben' => $vorgaben];
+        }
+        foreach (eigene_dateien((string) $name) as $d) {
+            $bname = trim($d['bereich']) !== '' ? trim($d['bereich']) : 'Eigene Dateien';
+            $sammlung[$bname] ??= ['text' => '', 'dateien' => [], 'vorgaben' => []];
+            $sammlung[$bname]['dateien'][] = $d;
+        }
+        $bereiche = [];
+        foreach ($sammlung as $bname => $b) {
+            if ($b['dateien']) {
+                $bereiche[] = ['name' => $bname, 'text' => $b['text'], 'karten' => karten($b['dateien'], $b['vorgaben'])];
+            }
         }
         $rest = array_values(array_filter(dateien_aus([(string) ($figur['ordner'] ?? '')]), static fn ($d) => !isset($benutzt[$d['pfad']])));
         if ($rest) {
@@ -136,8 +199,15 @@ function seite_ampel_setzen(): void
     csrf_pruefen();
     $pfad = post('pfad');
     $wert = post('wert');
-    $datei = repo_datei($pfad);
-    if ($datei === null || !is_file($datei) || !isset(AMPEL[$wert])) {
+    if (preg_match('/^upload:(\d+)$/', $pfad, $m)) {
+        $gibt = db()->prepare('SELECT COUNT(*) FROM figurdateien WHERE id = ?');
+        $gibt->execute([(int) $m[1]]);
+        $ok = (int) $gibt->fetchColumn() > 0;
+    } else {
+        $datei = repo_datei($pfad);
+        $ok = $datei !== null && is_file($datei);
+    }
+    if (!$ok || !isset(AMPEL[$wert])) {
         fehlerseite(400, 'Diese Bewertung ist nicht möglich.');
     }
     db()->prepare('INSERT INTO ampel (pfad, wert, geaendert) VALUES (?, ?, ?)

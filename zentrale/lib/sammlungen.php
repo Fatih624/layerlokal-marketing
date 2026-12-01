@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 const BILD_TYPEN = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp', 'image/avif' => 'avif'];
 const BELEG_TYPEN = BILD_TYPEN + ['application/pdf' => 'pdf'];
+const FIGUR_TYPEN = BILD_TYPEN + ['video/mp4' => 'mp4', 'video/webm' => 'webm', 'video/quicktime' => 'mov', 'application/pdf' => 'pdf'];
 
 /**
  * Moodboard-Bereiche, geordnet nach der FLOW-Formel aus Pinos Stil
@@ -139,6 +140,16 @@ function sammlungen(): array
                 'quelle' => ['label' => 'Quelle (Link)', 'typ' => 'url'],
             ],
         ],
+        // Eigene Dateien zu Charakteren und Bereichen unter „Pino und Serie“ (liegen privat auf dem Server, nicht im Repo)
+        'figurdateien' => [
+            'tabelle' => 'figurdateien', 'einzahl' => 'Datei', 'zurueck' => '/pino', 'aktiv' => 'pino', 'sortierung' => 'id DESC',
+            'felder' => [
+                'gruppe' => ['label' => 'Wohin', 'typ' => 'auswahl', 'pflicht' => true, 'optionen' => gruppen_namen()],
+                'bereich' => ['label' => 'Unterkategorie', 'typ' => 'text', 'hilfe' => 'Nur bei Charakteren, z. B. „Haare“ oder „Zielbilder“. Ein neuer Name legt eine neue Unterkategorie an.'],
+                'titel' => ['label' => 'Titel', 'typ' => 'text', 'pflicht' => true, 'hilfe' => 'Kurz und lesbar, z. B. „Haare: Seite, hinten, Seite“.'],
+                'datei' => ['label' => 'Datei', 'typ' => 'datei', 'pflicht' => true, 'typen' => FIGUR_TYPEN, 'max' => 200 * 1024 * 1024, 'hilfe' => 'Bild (JPG, PNG, WebP, GIF), Video (MP4, WebM, MOV) oder PDF, höchstens 200 MB.'],
+            ],
+        ],
         'storyboard' => [
             'tabelle' => 'storyboard', 'einzahl' => 'Storyboard-Bild', 'zurueck' => '/pino', 'folge_bezug' => true, 'anker' => '#storyboard', 'sortierung' => 'nr ASC, id ASC',
             'felder' => [
@@ -219,6 +230,9 @@ function seite_formular(string $name, ?int $id): void
         }
     }
     $s = folge_rueckweg($s, $werte);
+    if ($name === 'figurdateien') {
+        $s['zurueck'] = '/pino#' . gruppe_anker($werte['gruppe'] ?? '');
+    }
     $fehler = [];
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -279,7 +293,7 @@ function seite_formular(string $name, ?int $id): void
             }
             $datei = $_FILES[$feld] ?? null;
             if (is_array($datei) && ($datei['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
-                $ergebnis = upload_annehmen($datei, $def['typen'], $name);
+                $ergebnis = upload_annehmen($datei, $def['typen'], $name, (int) ($def['max'] ?? MAX_UPLOAD_BYTES));
                 if (str_starts_with($ergebnis, 'FEHLER:')) {
                     $fehler[$feld] = substr($ergebnis, 7);
                 } else {
@@ -289,6 +303,9 @@ function seite_formular(string $name, ?int $id): void
                     }
                 }
             }
+        }
+        if ($name === 'figurdateien' && empty($speichern['datei']) && empty($eintrag['datei']) && !isset($fehler['datei'])) {
+            $fehler['datei'] = 'Bitte eine Datei auswählen.';
         }
         if ($name === 'folgenboard' && empty($speichern['bild']) && empty($eintrag['bild']) && ($speichern['titel'] ?? '') === '' && ($speichern['notiz'] ?? '') === '' && !isset($fehler['bild'])) {
             $fehler['notiz'] = 'Bitte ein Bild hochladen oder eine Notiz schreiben.';
@@ -328,7 +345,7 @@ function seite_formular(string $name, ?int $id): void
 
     ansicht('formular', [
         'titel' => ($id === null ? 'Neu: ' : 'Bearbeiten: ') . $s['einzahl'],
-        'aktiv' => !empty($s['folge_bezug']) ? 'pino' : ltrim($s['zurueck'], '/'),
+        'aktiv' => !empty($s['folge_bezug']) ? 'pino' : ($s['aktiv'] ?? ltrim($s['zurueck'], '/')),
         'sammlung' => $s,
         'id' => $id,
         'eintrag' => $eintrag,
@@ -343,6 +360,10 @@ function seite_loeschen(string $name, int $id): void
     $s = sammlung($name);
     $eintrag = eintrag_laden($s, $id);
     $s = folge_rueckweg($s, $eintrag);
+    if ($name === 'figurdateien') {
+        $s['zurueck'] = '/pino#' . gruppe_anker((string) $eintrag['gruppe']);
+        db()->prepare('DELETE FROM ampel WHERE pfad = ?')->execute(['upload:' . $id]);
+    }
     db()->prepare('DELETE FROM ' . $s['tabelle'] . ' WHERE id = ?')->execute([$id]);
     foreach ($s['felder'] as $feld => $def) {
         if ($def['typ'] === 'datei' && !empty($eintrag[$feld])) {
@@ -356,7 +377,7 @@ function seite_loeschen(string $name, int $id): void
 // ------------------------------------------------------------ Hochgeladene Dateien
 
 /** Prüft und speichert einen Upload; liefert den gespeicherten Namen oder „FEHLER:…“. */
-function upload_annehmen(array $datei, array $typen, string $sammlung): string
+function upload_annehmen(array $datei, array $typen, string $sammlung, int $max = MAX_UPLOAD_BYTES): string
 {
     $fehlercode = (int) ($datei['error'] ?? UPLOAD_ERR_NO_FILE);
     if ($fehlercode === UPLOAD_ERR_INI_SIZE || $fehlercode === UPLOAD_ERR_FORM_SIZE) {
@@ -365,8 +386,8 @@ function upload_annehmen(array $datei, array $typen, string $sammlung): string
     if ($fehlercode !== UPLOAD_ERR_OK || !is_uploaded_file((string) $datei['tmp_name'])) {
         return 'FEHLER:Die Datei konnte nicht hochgeladen werden.';
     }
-    if ((int) $datei['size'] > MAX_UPLOAD_BYTES) {
-        return 'FEHLER:Die Datei ist größer als 20 MB.';
+    if ((int) $datei['size'] > $max) {
+        return 'FEHLER:Die Datei ist größer als ' . (int) ($max / 1024 / 1024) . ' MB.';
     }
     $mime = (string) (new finfo(FILEINFO_MIME_TYPE))->file((string) $datei['tmp_name']);
     if (!isset($typen[$mime])) {
