@@ -4,6 +4,7 @@ $navigation = [
     'uebersicht' => ['/', 'Übersicht'],
     'marke' => ['/marke', 'Marke und Logos'],
     'pino' => ['/pino', 'Pino und Serie'],
+    'stil' => ['/stil', 'Pinos Stil'],
     'videos' => ['/videos', 'Erklärvideos'],
     'moodboard' => ['/moodboard', 'Moodboard'],
     'social' => ['/social', 'Social Media'],

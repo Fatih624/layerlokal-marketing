@@ -85,6 +85,7 @@ match ($pfad) {
     '/marke' => seite_marke(),
     '/marke.zip' => seite_zip('Marke'),
     '/pino' => seite_pino(),
+    '/stil' => seite_stil(),
     '/videos' => seite_videos(),
     '/moodboard' => seite_moodboard(),
     '/social' => seite_social(),

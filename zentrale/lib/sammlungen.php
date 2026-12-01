@@ -9,12 +9,61 @@ declare(strict_types=1);
 const BILD_TYPEN = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp', 'image/avif' => 'avif'];
 const BELEG_TYPEN = BILD_TYPEN + ['application/pdf' => 'pdf'];
 
+/**
+ * Moodboard-Bereiche, geordnet nach der FLOW-Formel aus Pinos Stil
+ * (Formen, Licht und Farbe, Oberfläche, Welt und Kamera).
+ * Schlüssel nie umbenennen: Sie stehen in der Datenbank.
+ * Langfassung des Stils: Pino-Konzepte/Pinos-Stil.md
+ */
 const MOODBOARD_BEREICHE = [
-    'figuren' => 'Figuren',
-    'orte' => 'Orte',
-    'licht' => 'Licht und Farbe',
+    'figuren' => 'F · Formen und Figuren',
+    'licht' => 'L · Licht und Farbe',
+    'oberflaeche' => 'O · Oberflächen und Material',
+    'orte' => 'W · Welt und Orte',
+    'kamera' => 'W · Kamera und Bildaufbau',
+    'mimik' => '2D-Mimik und Comic-Zeichen',
     'bewegung' => 'Bewegung',
     'marketing' => 'Marketing',
+];
+
+/** Die vier FLOW-Punkte: Frage zum Prüfen und die Antwort für Pino. */
+const FLOW = [
+    'F' => [
+        'name' => 'Formen',
+        'bereiche' => ['figuren'],
+        'frage' => 'Kantig oder rund? Erkennt man die Figur als schwarzen Schatten?',
+        'pino' => 'Chunky und lesbar: etwas größere Köpfe, vereinfachte Hände, Nebenfiguren aus Grundformen wie Pinos acht Schichten oder Rikos Würfel.',
+    ],
+    'L' => [
+        'name' => 'Licht und Farbe',
+        'bereiche' => ['licht'],
+        'frage' => 'Welche Grundstimmung, welche Akzente? Hebt sich die Figur vom Hintergrund ab?',
+        'pino' => 'Warmes, goldenes Licht. Creme, Holz und Sandstein als Grund, Akzente in Terrakotta, Salbei, Senf und Petrol. Helles Orange nur für Pinos Lichtimpuls.',
+    ],
+    'O' => [
+        'name' => 'Oberfläche',
+        'bereiche' => ['oberflaeche'],
+        'frage' => 'Wie fühlt sich die Welt an?',
+        'pino' => 'Taktil statt glänzend: matte Knete, Filz, gebürstetes Holz, Stoff mit Nähten. Kein Plastik, keine Spiegelungen.',
+    ],
+    'W' => [
+        'name' => 'Welt und Kamera',
+        'bereiche' => ['orte', 'kamera'],
+        'frage' => 'Wo spielt es, wie bewegt sich die Kamera?',
+        'pino' => 'Kleine Orte wie eine gebaute Miniatur: Werkstatt, Riegerplatz, Hinterhof. Kamera auf Augenhöhe der Figuren, sanfte Tiefenschärfe.',
+    ],
+];
+
+/** Kurzer Hinweis, worauf man bei einem Moodboard-Bereich achtet. */
+const MOODBOARD_HINWEISE = [
+    'figuren' => 'Silhouette, Proportionen, Grundformen. Passt die Figur als schwarzer Schatten?',
+    'licht' => 'Warme Grundstimmung, klare Akzentfarbe an der Figur. Farbcodes notieren, wenn etwas passt.',
+    'oberflaeche' => 'Knete, Filz, Holz, Stoff. Was sieht anfassbar aus, ohne zu glänzen?',
+    'orte' => 'Kleine, überschaubare Schauplätze, die sich als Miniatur bauen lassen.',
+    'kamera' => 'Perspektive, Tiefenschärfe, Bildaufbau. Auf welcher Höhe steht die Kamera?',
+    'mimik' => 'Unser Markenzeichen: gezeichnete Gesichter auf 3D-Köpfen, Action-Striche, Schweißtropfen.',
+    'bewegung' => 'Timing und Übertreibung. Wie federt, staucht oder hüpft etwas?',
+    'marketing' => 'Posts, Thumbnails, Plakate. Wie zeigen andere ihre Figuren und Serien?',
 ];
 
 function sammlungen(): array
@@ -73,9 +122,9 @@ function sammlungen(): array
             'felder' => [
                 'bild' => ['label' => 'Bild', 'typ' => 'datei', 'typen' => BILD_TYPEN, 'hilfe' => 'JPG, PNG, WebP oder GIF, höchstens 20 MB. Tipp: Bild im Browser speichern und hier hochladen.'],
                 'titel' => ['label' => 'Titel', 'typ' => 'text'],
-                'bereich' => ['label' => 'Bereich', 'typ' => 'auswahl', 'pflicht' => true, 'optionen' => MOODBOARD_BEREICHE],
+                'bereich' => ['label' => 'Bereich', 'typ' => 'auswahl', 'pflicht' => true, 'optionen' => MOODBOARD_BEREICHE, 'hilfe' => 'F, L, O und W sind die vier Punkte der FLOW-Formel aus „Pinos Stil“.'],
                 'quelle' => ['label' => 'Quelle (Link)', 'typ' => 'url'],
-                'notiz' => ['label' => 'Was gefällt dir daran?', 'typ' => 'langtext'],
+                'notiz' => ['label' => 'Was gefällt dir daran?', 'typ' => 'langtext', 'hilfe' => 'Und was davon passt zu Pino? Zum Beispiel „Licht passt, Figuren zu glatt“.'],
             ],
         ],
     ];

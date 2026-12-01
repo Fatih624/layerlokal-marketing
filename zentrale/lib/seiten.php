@@ -116,6 +116,40 @@ function seite_moodboard(): void
     ansicht('moodboard', ['titel' => 'Moodboard', 'aktiv' => 'moodboard', 'eintraege' => $eintraege, 'bereich' => $bereich]);
 }
 
+/** Pinos Stil: Art Direction aus Pino-Konzepte/Pinos-Stil.md, dazu Farben und Referenzbilder. */
+const STIL_DATEI = 'Pino-Konzepte/Pinos-Stil.md';
+const STIL_REFERENZEN = [
+    ['Pino-Konzepte/Pino-Werkstatt.png', 'Maßstab für Licht, Material und Figuren'],
+    ['Pino-Konzepte/Grease-Pencil/Mina-und-Sami-Gesichtsstil.png', 'Gezeichnete Gesichter im Serienlook'],
+    ['Pino-Konzepte/Pino-Mimik.png', 'Pinos Mimik'],
+    ['Pino-Konzepte/Pino-Figurenansichten.png', 'Pino von vorne, Seite und schräg'],
+];
+
+function seite_stil(): void
+{
+    $datei = repo_datei(STIL_DATEI);
+    $text = $datei !== null ? (string) file_get_contents($datei) : '';
+    $farben = [];
+    if (preg_match_all('/^\|\s*([^|]+?)\s*\|\s*`(#[0-9A-Fa-f]{6})`\s*\|\s*([^|]+?)\s*\|/m', $text, $treffer, PREG_SET_ORDER)) {
+        foreach ($treffer as $t) {
+            $farben[] = ['name' => $t[1], 'code' => $t[2], 'wofuer' => $t[3]];
+        }
+    }
+    $referenzen = [];
+    foreach (STIL_REFERENZEN as [$pfad, $text2]) {
+        if (repo_datei($pfad) !== null) {
+            $referenzen[] = ['pfad' => $pfad, 'text' => $text2];
+        }
+    }
+    ansicht('stil', [
+        'titel' => 'Pinos Stil',
+        'aktiv' => 'stil',
+        'html' => $text !== '' ? markdown($text, dirname(STIL_DATEI)) : '',
+        'farben' => $farben,
+        'referenzen' => $referenzen,
+    ]);
+}
+
 function seite_social(): void
 {
     $zeigeAlle = get('alle') === '1';
