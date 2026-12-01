@@ -9,7 +9,7 @@
  */
 declare(strict_types=1);
 
-const ZENTRALE_VERSION = '1.2.0';
+const ZENTRALE_VERSION = '1.2.1';
 const SITZUNG_TAGE = 30;
 const ANMELDE_FENSTER_SEKUNDEN = 900;
 const ANMELDE_VERSUCHE = 10;

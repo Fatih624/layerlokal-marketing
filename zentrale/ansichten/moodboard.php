@@ -1,6 +1,6 @@
 <header class="kopf">
   <h1 class="titel-1">Moodboard</h1>
-  <p>Inspirationen aus dem Internet: Bild speichern, hier hochladen und kurz notieren, was euch daran gefällt. Sortiert nach der FLOW-Formel aus <a href="/stil">Pinos Stil</a>.</p>
+  <p>Inspirationen aus dem Internet: Bild speichern, hier hochladen und kurz notieren, was euch daran gefällt. Sortiert nach der FLOW-Formel aus dem <a href="/stil">Stil der Serie</a>.</p>
   <div class="aktionen"><a class="knopf knopf--haupt" href="/eintrag/moodboard/neu<?= $bereich !== '' ? '?bereich=' . e(rawurlencode($bereich)) : '' ?>">Inspiration hinzufügen</a></div>
   <nav class="filter" aria-label="Bereiche">
     <a href="/moodboard"<?= $bereich === '' ? ' aria-current="true"' : '' ?>>Alle</a>
@@ -24,7 +24,7 @@
         </a>
       <?php endforeach; ?>
     </div>
-    <p class="hinweis">Dazu kommen „2D-Mimik und Comic-Zeichen“ (unser Markenzeichen), „Bewegung“ und „Marketing“. Ausführlich unter <a href="/stil">Pinos Stil</a>.</p>
+    <p class="hinweis">Dazu kommen „2D-Mimik und Comic-Zeichen“ (unser Markenzeichen), „Bewegung“ und „Marketing“. Ausführlich unter <a href="/stil">Pino und Serie → Stil</a>.</p>
   </details>
 <?php endif; ?>
 <?php if (!$eintraege): ?>
