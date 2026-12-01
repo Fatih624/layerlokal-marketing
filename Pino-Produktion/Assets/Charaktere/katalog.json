@@ -1,0 +1,146 @@
+{
+  "_hinweis": "Katalog der Charaktere für die Marketing-Zentrale (Pino und Serie → Charaktere). Je Figur Unterkategorien (bereiche) mit Dateien, Titel und Start-Ampel (gruen, gelb, rot, offen). Die Ampel lässt sich in der Zentrale per Klick ändern; das gespeicherte Urteil dort hat Vorrang. 'ordner' in einem Bereich nimmt alle Dateien darin auf. Dateien im Figurenordner, die nirgends stehen, erscheinen unter 'Noch nicht einsortiert'.",
+  "Mina": {
+    "text": "Neugierige Tüftlerin mit Locken und petrolfarbener Latzhose.",
+    "ordner": "Pino-Produktion/Assets/Charaktere/Mina",
+    "farben": {
+      "titel": "Haar-Palette (Kastanienbraun)",
+      "liste": [["#351B10", "Schatten"], ["#57301B", "Ansatz"], ["#804522", "Grundfarbe"], ["#A26438", "Licht"], ["#BF8754", "Highlight"]]
+    },
+    "bereiche": [
+      {
+        "name": "Zielbilder",
+        "text": "So soll Mina aussehen. Maßstab für jedes Modell, Video und jede KI-Generierung.",
+        "dateien": [
+          ["Pino-Produktion/Assets/Charaktere/Mina/Zielbilder/Mina_Zielbild_Ausdruecke.png", "Ausdrücke: neutral, Augen zu, staunen", "gruen"]
+        ]
+      },
+      {
+        "name": "Haare",
+        "text": "Volumige, federnde Locken in S- und C-Form, seidenmatter Glanz.",
+        "dateien": [
+          ["Pino-Produktion/Assets/Charaktere/Mina/Haare/Mina_Haare_Ansichten-Seite-Hinten.png", "Haare: Seite, hinten, Seite", "gruen"],
+          ["Pino-Produktion/Assets/Charaktere/Mina/Haare/Mina_Haare_Artbook-Lockenstudien.png", "Haardesign mit Lockenstudien und Palette", "gruen"]
+        ]
+      },
+      {
+        "name": "Gesicht und Mimik",
+        "text": "Gezeichnete Gesichter. Die Blender-Gesichtsstudie vom November war nicht gut genug.",
+        "dateien": [
+          ["Pino-Konzepte/Grease-Pencil/Mina-und-Sami-Gesichtsstil.png", "Gesichtsstil Mina und Sami", "offen"],
+          ["Pino-Produktion/Animationen/Mina-Gesichtsstudie/001-Neutral.png", "Blender-Test: neutral", "rot"],
+          ["Pino-Produktion/Animationen/Mina-Gesichtsstudie/022-Freude.png", "Blender-Test: Freude", "rot"],
+          ["Pino-Produktion/Animationen/Mina-Gesichtsstudie/067-Lachen.png", "Blender-Test: Lachen", "rot"],
+          ["Pino-Produktion/Animationen/Mina-Gesichtsstudie/113-Verwunderung.png", "Blender-Test: Verwunderung", "rot"],
+          ["Pino-Produktion/Animationen/Mina-Gesichtsstudie/113-Verwunderung-Dreiviertel.png", "Blender-Test: Verwunderung, Dreiviertel", "rot"],
+          ["Pino-Produktion/Animationen/Mina-Gesichtsstudie/177-Weinen.png", "Blender-Test: Weinen", "rot"],
+          ["Pino-Produktion/Animationen/Mina-Gesichtsstudie/221-Skepsis.png", "Blender-Test: Skepsis", "rot"],
+          ["Pino-Produktion/Animationen/Mina-Gesichtsstudie/Vorschau/Mina-Fuenf-Emotionen.mp4", "Blender-Test: fünf Emotionen", "rot"],
+          ["Pino-Produktion/Animationen/Mina-Gesichtsstudie/Vorschau/01-Freude.mp4", "Blender-Test: Freude", "rot"],
+          ["Pino-Produktion/Animationen/Mina-Gesichtsstudie/Vorschau/02-Lachen.mp4", "Blender-Test: Lachen", "rot"],
+          ["Pino-Produktion/Animationen/Mina-Gesichtsstudie/Vorschau/03-Verwunderung.mp4", "Blender-Test: Verwunderung", "rot"],
+          ["Pino-Produktion/Animationen/Mina-Gesichtsstudie/Vorschau/04-Weinen.mp4", "Blender-Test: Weinen", "rot"],
+          ["Pino-Produktion/Animationen/Mina-Gesichtsstudie/Vorschau/05-Skepsis.mp4", "Blender-Test: Skepsis", "rot"],
+          ["Pino-Produktion/Animationen/Mina-Gesichtsstudie/Mina-Gesichtsstudie.blend", "Blender-Datei der Gesichtsstudie", "rot"],
+          ["Pino-Produktion/Animationen/Mina-Gesichtsstudie/gesichtsstudie.py", "Skript der Gesichtsstudie", "rot"]
+        ]
+      },
+      {
+        "name": "Meshy-Vorlagen",
+        "text": "Bilder, aus denen Meshy das 3D-Modell erzeugt hat. Die Ansichten sind bewusst ohne Gesicht.",
+        "dateien": [
+          ["Pino-Konzepte/Meshy-Referenzen/Mina-T-Pose.png", "T-Pose mit Gesicht", "offen"],
+          ["Pino-Produktion/Assets/Charaktere/Mina/Meshy/01-Vorne.png", "Ohne Gesicht: vorne", "offen"],
+          ["Pino-Produktion/Assets/Charaktere/Mina/Meshy/02-Seite.png", "Ohne Gesicht: Seite", "offen"],
+          ["Pino-Produktion/Assets/Charaktere/Mina/Meshy/03-Hinten.png", "Ohne Gesicht: hinten", "offen"]
+        ]
+      },
+      {
+        "name": "3D-Modell",
+        "text": "Modelle aus Meshy. Das Original hat die sauberen Locken, die reduzierte Fassung nicht.",
+        "dateien": [
+          ["Pino-Produktion/Assets/Modelle/Meshy-Originale/Mina/Mina-Meshy-Original.glb", "Meshy-Original, hochauflösend", "offen"],
+          ["Pino-Produktion/Assets/Modelle/Meshy-Originale/Mina/Mina-Meshy-Quad-32954.zip", "Meshy, reduziert (33 000 Flächen)", "offen"]
+        ]
+      },
+      {
+        "name": "Rig und Bewegung",
+        "text": "Skelett, Bewegungsclips und Kontrollbilder.",
+        "dateien": [
+          ["Pino-Produktion/Assets/Modelle/Rig-Animationen/Mina-QA/Mina-Gehen-QA.png", "Kontrollbild: gehen", "offen"],
+          ["Pino-Produktion/Assets/Modelle/Rig-Animationen/Mina-QA/Mina-Laufen-QA.png", "Kontrollbild: laufen", "offen"],
+          ["Pino-Produktion/Animationen/Mina-Rig-und-Bewegungen.blend", "Blender-Datei: Rig und Bewegungen", "offen"],
+          ["Pino-Produktion/Assets/Modelle/Meshy-Originale/Mina/Mina-Meshy-Rig-und-Clips-24fps.zip", "Meshy-Rig mit Clips (24 fps)", "offen"]
+        ]
+      },
+      {
+        "name": "Konzept",
+        "text": "Hintergrund zur Figur.",
+        "dateien": [
+          ["Pino-Konzepte/LayerLokal-Pino-Konzeptbuch-Mina.pdf", "Konzeptbuch Mina", "offen"]
+        ]
+      }
+    ]
+  },
+  "Pino": {
+    "text": "Das Maskottchen aus acht runden Schichten. Für alles, was Pino zeigt, zuerst das Original anschauen.",
+    "ordner": "Pino-Produktion/Assets/Charaktere/Pino",
+    "bereiche": [
+      {
+        "name": "Original und Gesten",
+        "text": "Verbindliche Vektorfigur und Gesten.",
+        "ordner": "Pino-Original",
+        "dateien": []
+      },
+      {
+        "name": "Ansichten und Mimik",
+        "text": "",
+        "dateien": [
+          ["Pino-Konzepte/Pino-Figurenansichten.png", "Ansichten: vorne, Seite, schräg", "offen"],
+          ["Pino-Konzepte/Pino-Mimik.png", "Mimik", "offen"]
+        ]
+      },
+      {
+        "name": "Meshy-Vorlagen",
+        "text": "",
+        "dateien": [
+          ["Pino-Konzepte/Meshy-Referenzen/Pino-T-Pose.png", "T-Pose", "offen"],
+          ["Pino-Produktion/Assets/Charaktere/Pino/Meshy/01-Vorne.png", "Ohne Gesicht: vorne", "offen"],
+          ["Pino-Produktion/Assets/Charaktere/Pino/Meshy/02-Seite.png", "Ohne Gesicht: Seite", "offen"],
+          ["Pino-Produktion/Assets/Charaktere/Pino/Meshy/03-Hinten.png", "Ohne Gesicht: hinten", "offen"]
+        ]
+      },
+      {
+        "name": "3D und Animation",
+        "text": "",
+        "dateien": [
+          ["Pino-Produktion/Assets/Modelle/Blender-Assets/Pino-und-Riko.blend", "Blender-Datei: Pino und Riko", "offen"],
+          ["Pino-Produktion/Animationen/Pino-Animationsbibliothek.blend", "Animationsbibliothek", "offen"]
+        ]
+      }
+    ]
+  },
+  "Riko": {
+    "text": "Der Würfel mit Brille.",
+    "ordner": "Pino-Produktion/Assets/Charaktere/Riko",
+    "bereiche": [
+      {
+        "name": "Meshy-Vorlagen",
+        "text": "",
+        "dateien": [
+          ["Pino-Konzepte/Meshy-Referenzen/Riko-T-Pose.png", "T-Pose", "offen"],
+          ["Pino-Produktion/Assets/Charaktere/Riko/Meshy/01-Vorne.png", "Ohne Gesicht: vorne", "offen"],
+          ["Pino-Produktion/Assets/Charaktere/Riko/Meshy/02-Seite.png", "Ohne Gesicht: Seite", "offen"],
+          ["Pino-Produktion/Assets/Charaktere/Riko/Meshy/03-Hinten.png", "Ohne Gesicht: hinten", "offen"]
+        ]
+      },
+      {
+        "name": "3D",
+        "text": "",
+        "dateien": [
+          ["Pino-Produktion/Assets/Modelle/Blender-Assets/Pino-und-Riko.blend", "Blender-Datei: Pino und Riko", "offen"]
+        ]
+      }
+    ]
+  }
+}

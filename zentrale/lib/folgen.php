@@ -39,8 +39,8 @@ function seite_folge(int $nr): void
     if ($datei !== null && is_file($datei)) {
         $drehbuch = markdown((string) file_get_contents($datei), dirname($folge['drehbuch']));
     }
-    $entwuerfe = dateien_aufteilen(dateien_aus([$folge['storyboard_ordner'], ...$folge['storyboard_alt']]));
-    $unterlagen = dateien_aufteilen(dateien_aus($folge['unterlagen']));
+    $entwuerfe = karten(dateien_aus([$folge['storyboard_ordner'], ...$folge['storyboard_alt']]));
+    $unterlagen = karten(dateien_aus($folge['unterlagen']));
 
     ansicht('folge', [
         'titel' => 'Folge ' . $nr . ' · ' . $folge['titel'],

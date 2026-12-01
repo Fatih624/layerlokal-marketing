@@ -51,7 +51,55 @@
     });
 
     document.querySelectorAll('[data-zeichnen]').forEach(zeichenflaeche);
+    karten();
   });
+
+  // Dateikarten: Typ-Filter, „Rote ausblenden“, Ampel per Klick (ohne Neuladen; nochmal klicken = aufheben).
+  function karten() {
+    const RANG = { gruen: 0, gelb: 1, offen: 2, rot: 3 };
+    document.querySelectorAll('[data-karten]').forEach((liste) => {
+      const filter = liste.previousElementSibling?.matches('[data-karten-filter]') ? liste.previousElementSibling : null;
+      let typ = '';
+      const anwenden = () => {
+        const rotWeg = filter?.querySelector('[data-rot-ausblenden]')?.checked;
+        liste.querySelectorAll('.datei-karte').forEach((k) => {
+          k.hidden = (typ !== '' && k.dataset.typ !== typ) || (rotWeg && k.dataset.ampel === 'rot');
+        });
+      };
+      filter?.querySelectorAll('[data-filter-typ]').forEach((b) => b.addEventListener('click', () => {
+        typ = b.dataset.filterTyp;
+        filter.querySelectorAll('[data-filter-typ]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        anwenden();
+      }));
+      filter?.querySelector('[data-rot-ausblenden]')?.addEventListener('change', anwenden);
+      const sortieren = () => {
+        [...liste.children]
+          .sort((a, b) => (RANG[a.dataset.ampel] - RANG[b.dataset.ampel]) || (a.dataset.pos - b.dataset.pos))
+          .forEach((k) => liste.appendChild(k));
+      };
+      liste.querySelectorAll('[data-ampel-form]').forEach((form) => {
+        form.addEventListener('click', async (e) => {
+          const knopf = e.target.closest('button[name="wert"]');
+          if (!knopf) return;
+          e.preventDefault();
+          const karte = form.closest('.datei-karte');
+          const wert = knopf.getAttribute('aria-pressed') === 'true' ? 'offen' : knopf.value;
+          const daten = new FormData(form);
+          daten.set('wert', wert);
+          try {
+            const antwort = await fetch(form.action, { method: 'POST', body: daten, headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+            if (!antwort.ok) throw new Error(String(antwort.status));
+          } catch { form.requestSubmit(knopf); return; }
+          karte.dataset.ampel = wert;
+          karte.className = `datei-karte datei-karte--${wert}`;
+          form.querySelectorAll('button[name="wert"]').forEach((b) => b.setAttribute('aria-pressed', String(b.value === wert)));
+          sortieren();
+          anwenden();
+          karte.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        });
+      });
+    });
+  }
 
   // Zeichenfläche auf der Folgenseite: Stift (mit Druckstärke), Marker, Radierer, Rückgängig, Vorlage.
   function zeichenflaeche(box) {

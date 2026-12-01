@@ -202,6 +202,11 @@ function schema_anlegen(PDO $db): void
             erstellt TEXT NOT NULL,
             geaendert TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS ampel (
+            pfad TEXT PRIMARY KEY,
+            wert TEXT NOT NULL,
+            geaendert TEXT NOT NULL
+        );
         CREATE TABLE IF NOT EXISTS anmeldeversuche (
             quelle TEXT PRIMARY KEY,
             ablauf INTEGER NOT NULL,
