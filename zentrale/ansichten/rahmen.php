@@ -20,8 +20,8 @@ $meldung = hinweis_abholen();
 <meta name="robots" content="noindex, nofollow">
 <title><?= e($titel) ?> · LayerLokal Marketing</title>
 <link rel="icon" href="/zentrale/assets/bildmarke.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/zentrale/assets/zentrale.css?v=<?= ZENTRALE_VERSION ?>">
-<script src="/zentrale/assets/zentrale.js?v=<?= ZENTRALE_VERSION ?>" defer></script>
+<link rel="stylesheet" href="/zentrale/assets/zentrale.css?v=<?= asset_version('zentrale.css') ?>">
+<script src="/zentrale/assets/zentrale.js?v=<?= asset_version('zentrale.js') ?>" defer></script>
 </head>
 <body>
 <a class="sprungmarke" href="#inhalt">Zum Inhalt</a>

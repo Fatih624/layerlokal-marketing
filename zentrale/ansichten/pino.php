@@ -5,7 +5,7 @@
   <nav class="sprungliste" aria-label="Abschnitte">
     <a href="#charaktere">Charaktere</a>
     <a href="#folgen">Drehbuch und Produktion</a>
-    <?php foreach ($abschnitte as $i => $a): ?><a href="#abschnitt-<?= $i ?>"><?= e($a['titel']) ?></a><?php endforeach; ?>
+    <?php foreach ($abschnitte as $a): ?><a href="#<?= e($a['anker']) ?>"><?= e($a['titel']) ?></a><?php endforeach; ?>
   </nav>
 </header>
 <a class="karte stil-karte" href="/stil">
@@ -29,6 +29,7 @@
     <div class="karte figur" id="<?= e($fid) ?>">
       <div class="abschnitt__kopf">
         <h3 class="titel-2"><?= e($c['name']) ?></h3>
+        <a class="knopf knopf--haupt knopf--klein" href="/eintrag/figurdateien/neu?gruppe=<?= e(rawurlencode($c['name'])) ?>">Datei hinzufügen</a>
         <?php if ($c['ordner'] !== ''): ?><a href="/dateien?pfad=<?= e(rawurlencode($c['ordner'])) ?>">Ordner öffnen</a><?php endif; ?>
       </div>
       <?php if ($c['text'] !== ''): ?><p class="gedaempft"><?= e($c['text']) ?></p><?php endif; ?>
@@ -45,7 +46,10 @@
       <?php endif; ?>
       <?php foreach ($c['bereiche'] as $i => $b): ?>
         <div class="unterkategorie" id="<?= e($fid) ?>-<?= $i ?>">
-          <h4 class="titel-3"><?= e($b['name']) ?></h4>
+          <div class="abschnitt__kopf">
+            <h4 class="titel-3"><?= e($b['name']) ?></h4>
+            <a href="/eintrag/figurdateien/neu?gruppe=<?= e(rawurlencode($c['name'])) ?>&amp;bereich=<?= e(rawurlencode($b['name'])) ?>">+ Hinzufügen</a>
+          </div>
           <?php if ($b['text'] !== ''): ?><p class="gedaempft"><?= e($b['text']) ?></p><?php endif; ?>
           <?php $karten = $b['karten']; $zurueck = '/pino#' . $fid . '-' . $i; include __DIR__ . '/dateien-karten.php'; ?>
         </div>
@@ -70,14 +74,16 @@
   </div>
 </section>
 
-<?php foreach ($abschnitte as $i => $a): ?>
-<section class="abschnitt" id="abschnitt-<?= $i ?>">
+<?php foreach ($abschnitte as $a): ?>
+<section class="abschnitt" id="<?= e($a['anker']) ?>">
   <div class="abschnitt__kopf">
     <h2 class="titel-2"><?= e($a['titel']) ?></h2>
+    <a class="knopf knopf--klein" href="/eintrag/figurdateien/neu?gruppe=<?= e(rawurlencode($a['titel'])) ?>">Datei hinzufügen</a>
     <a href="/dateien?pfad=<?= e(rawurlencode($a['ordner'])) ?>">Ordner öffnen</a>
     <?php if (class_exists('ZipArchive')): ?><a href="/zip?pfad=<?= e(rawurlencode($a['ordner'])) ?>">Als ZIP</a><?php endif; ?>
   </div>
   <p class="gedaempft"><?= e($a['text']) ?></p>
-  <?php $karten = $a['karten']; $zurueck = '/pino#abschnitt-' . $i; include __DIR__ . '/dateien-karten.php'; ?>
+  <?php if (!$a['karten']): ?><p class="leer">Noch nichts hier.</p><?php endif; ?>
+  <?php $karten = $a['karten']; $zurueck = '/pino#' . $a['anker']; include __DIR__ . '/dateien-karten.php'; ?>
 </section>
 <?php endforeach; ?>

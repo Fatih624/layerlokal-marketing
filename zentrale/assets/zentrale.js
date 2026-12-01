@@ -56,7 +56,7 @@
 
   // Dateikarten: Typ-Filter, „Rote ausblenden“, Ampel per Klick (ohne Neuladen; nochmal klicken = aufheben).
   function karten() {
-    const RANG = { gruen: 0, gelb: 1, offen: 2, rot: 3 };
+    const RANG = { gruen: 0, gelb: 1, offen: 2, rot: 3, weg: 4 };
     document.querySelectorAll('[data-karten]').forEach((liste) => {
       const filter = liste.previousElementSibling?.matches('[data-karten-filter]') ? liste.previousElementSibling : null;
       let typ = '';

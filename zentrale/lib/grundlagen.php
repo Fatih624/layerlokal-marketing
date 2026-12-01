@@ -9,7 +9,7 @@
  */
 declare(strict_types=1);
 
-const ZENTRALE_VERSION = '1.3.0';
+const ZENTRALE_VERSION = '1.4.0';
 const SITZUNG_TAGE = 30;
 const ANMELDE_FENSTER_SEKUNDEN = 900;
 const ANMELDE_VERSUCHE = 10;
@@ -199,6 +199,15 @@ function schema_anlegen(PDO $db): void
             kamera TEXT NOT NULL DEFAULT '',
             handlung TEXT NOT NULL DEFAULT '',
             ton TEXT NOT NULL DEFAULT '',
+            erstellt TEXT NOT NULL,
+            geaendert TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS figurdateien (
+            id INTEGER PRIMARY KEY,
+            gruppe TEXT NOT NULL,
+            bereich TEXT NOT NULL DEFAULT '',
+            titel TEXT NOT NULL,
+            datei TEXT NOT NULL DEFAULT '',
             erstellt TEXT NOT NULL,
             geaendert TEXT NOT NULL
         );
@@ -406,6 +415,13 @@ function fehlerseite(int $code, string $text): never
 }
 
 /** Rendert eine Ansicht aus zentrale/ansichten mit dem gemeinsamen Rahmen. */
+/** Versionsanhang für CSS/JS aus dem Dateidatum, damit Browser nach jedem Deploy die neue Fassung laden. */
+function asset_version(string $datei): string
+{
+    $pfad = __DIR__ . '/../assets/' . basename($datei);
+    return ZENTRALE_VERSION . '-' . (is_file($pfad) ? (string) filemtime($pfad) : '0');
+}
+
 function ansicht(string $name, array $daten = [], bool $schlicht = false): void
 {
     header('Content-Type: text/html; charset=UTF-8');
