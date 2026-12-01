@@ -1,10 +1,21 @@
 <header class="kopf">
   <h1 class="titel-1">Pino und Serie</h1>
-  <p>„Pinos Nachbarschaft“: Figuren, Konzepte, Storyboards und Produktion der Pilotfolge „Das vierte Rad“. Alles direkt aus dem Marketing-Repo. Wie die Serie aussehen soll, steht unter <a href="/stil">Pinos Stil</a>.</p>
+  <p>„Pinos Nachbarschaft“: Figuren, Konzepte, Storyboards und Produktion der Pilotfolge „Das vierte Rad“. Alles direkt aus dem Marketing-Repo.</p>
+  <?php $reiter = 'material'; include __DIR__ . '/pino-reiter.php'; ?>
   <nav class="sprungliste" aria-label="Abschnitte">
     <?php foreach ($abschnitte as $i => $a): ?><a href="#abschnitt-<?= $i ?>"><?= e($a['titel']) ?></a><?php endforeach; ?>
   </nav>
 </header>
+<a class="karte stil-karte" href="/stil">
+  <span class="stil-karte__text">
+    <span class="gedaempft">Unser Stil</span>
+    <strong>Taktiles 2.5D: handgemachte 3D-Miniaturwelten, warmes Kinolicht, gezeichnete 2D-Mimik.</strong>
+  </span>
+  <span class="stil-karte__flow" aria-label="FLOW">
+    <?php foreach (FLOW as $buchstabe => $f): ?><span class="flow__buchstabe" title="<?= e($f['name']) ?>"><?= e($buchstabe) ?></span><?php endforeach; ?>
+  </span>
+  <span class="stil-karte__mehr">Stil ansehen →</span>
+</a>
 <?php foreach ($abschnitte as $i => $a): ?>
 <section class="abschnitt" id="abschnitt-<?= $i ?>">
   <div class="abschnitt__kopf">

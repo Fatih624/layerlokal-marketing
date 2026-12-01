@@ -1,7 +1,7 @@
 <header class="kopf">
-  <p class="gedaempft">Art Direction für „Pinos Nachbarschaft“</p>
-  <h1 class="titel-1">Pinos Stil</h1>
-  <p>Ein taktiler 2.5D-Abenteuer-Stil: handgemachte 3D-Miniaturwelten, warmes Kinolicht und gezeichnete 2D-Mimik. Merkwort <strong>FLOW</strong>.</p>
+  <h1 class="titel-1">Pino und Serie</h1>
+  <?php $reiter = 'stil'; include __DIR__ . '/pino-reiter.php'; ?>
+  <p>Art Direction für „Pinos Nachbarschaft“. Ein taktiler 2.5D-Abenteuer-Stil: handgemachte 3D-Miniaturwelten, warmes Kinolicht und gezeichnete 2D-Mimik. Merkwort <strong>FLOW</strong>.</p>
   <div class="aktionen">
     <a class="knopf knopf--haupt" href="/moodboard">Zum Moodboard</a>
     <a href="<?= e(datei_url(STIL_DATEI, true)) ?>">Als Text herunterladen</a>

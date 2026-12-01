@@ -142,8 +142,8 @@ function seite_stil(): void
         }
     }
     ansicht('stil', [
-        'titel' => 'Pinos Stil',
-        'aktiv' => 'stil',
+        'titel' => 'Stil · Pino und Serie',
+        'aktiv' => 'pino',
         'html' => $text !== '' ? markdown($text, dirname(STIL_DATEI)) : '',
         'farben' => $farben,
         'referenzen' => $referenzen,

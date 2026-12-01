@@ -122,7 +122,7 @@ function sammlungen(): array
             'felder' => [
                 'bild' => ['label' => 'Bild', 'typ' => 'datei', 'typen' => BILD_TYPEN, 'hilfe' => 'JPG, PNG, WebP oder GIF, höchstens 20 MB. Tipp: Bild im Browser speichern und hier hochladen.'],
                 'titel' => ['label' => 'Titel', 'typ' => 'text'],
-                'bereich' => ['label' => 'Bereich', 'typ' => 'auswahl', 'pflicht' => true, 'optionen' => MOODBOARD_BEREICHE, 'hilfe' => 'F, L, O und W sind die vier Punkte der FLOW-Formel aus „Pinos Stil“.'],
+                'bereich' => ['label' => 'Bereich', 'typ' => 'auswahl', 'pflicht' => true, 'optionen' => MOODBOARD_BEREICHE, 'hilfe' => 'F, L, O und W sind die vier Punkte der FLOW-Formel (Pino und Serie → Stil).'],
                 'quelle' => ['label' => 'Quelle (Link)', 'typ' => 'url'],
                 'notiz' => ['label' => 'Was gefällt dir daran?', 'typ' => 'langtext', 'hilfe' => 'Und was davon passt zu Pino? Zum Beispiel „Licht passt, Figuren zu glatt“.'],
             ],
