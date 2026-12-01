@@ -1,0 +1,295 @@
+<?php
+/**
+ * Die einzelnen Bereiche der Zentrale.
+ */
+declare(strict_types=1);
+
+/** Galerien im Bereich „Pino und Serie“: Titel, Ordner, nur oberste Ebene? */
+const PINO_ABSCHNITTE = [
+    ['Pino, das Original', 'Pino-Original', false, 'Verbindliche Vektorfigur und Gesten. Für alles, was Pino zeigt, zuerst hier schauen.'],
+    ['Figuren', 'Produktionsleitstelle/Studio/figuren', true, 'Figurenblätter der Serie als Bild und PDF.'],
+    ['Konzepte und Storyboards', 'Pino-Konzepte', true, 'Konzeptheft, Storyboards, Mimik und Werkstattszene.'],
+    ['Meshy-Vorlagen', 'Pino-Konzepte/Meshy-Referenzen', true, 'T-Pose-Vorlagen für die 3D-Modelle.'],
+    ['Orte und Entwürfe', 'Pino-Konzepte/Entwuerfe-Vater-und-Sohn', true, 'Ortsstudie Riegerplatz und neue Figuren.'],
+    ['Grease-Pencil-Tests', 'Pino-Konzepte/Grease-Pencil', true, 'Gezeichnete Mimik in Blender.'],
+    ['Drehbuch und Produktion', 'Pino-Produktion', true, 'Produktionsstand der Pilotfolge „Das vierte Rad“.'],
+    ['Drehbuch', 'Pino-Produktion/Drehbuch', true, 'Sekundengenaues Drehbuch der Pilotfolge.'],
+    ['Mechanikprüfung', 'Pino-Produktion/Mechanik', true, 'Geprüfte Bollerwagen-Mechanik.'],
+];
+
+function seite_uebersicht(): void
+{
+    $db = db();
+    $monat = substr(heute(), 0, 7);
+    $ausgabenMonat = (int) $db->query("SELECT COALESCE(SUM(betrag_cent),0) FROM ausgaben WHERE substr(datum,1,7) = " . $db->quote($monat))->fetchColumn();
+    $ausgabenGesamt = (int) $db->query('SELECT COALESCE(SUM(betrag_cent),0) FROM ausgaben')->fetchColumn();
+    $naechste = eintraege('beitraege', "status <> 'Veröffentlicht' AND datum >= ?", [heute()]);
+    $offen = eintraege('beitraege', "status <> 'Veröffentlicht' AND datum < ?", [heute()]);
+    ansicht('uebersicht', [
+        'titel' => 'Übersicht',
+        'aktiv' => 'uebersicht',
+        'ausgabenMonat' => $ausgabenMonat,
+        'ausgabenGesamt' => $ausgabenGesamt,
+        'naechste' => array_slice($naechste, 0, 4),
+        'ueberfaellig' => count($offen),
+        'moodboardAnzahl' => (int) $db->query('SELECT COUNT(*) FROM moodboard')->fetchColumn(),
+        'videoAnzahl' => (int) $db->query('SELECT COUNT(*) FROM videos')->fetchColumn(),
+        'kanaele' => eintraege('kanaele'),
+        'moodboardNeu' => array_slice(eintraege('moodboard', "bild <> ''"), 0, 6),
+    ]);
+}
+
+function seite_marke(): void
+{
+    $varianten = [];
+    foreach (ordner_inhalt('Marke/logo-paket/png') as $ordner) {
+        if (!$ordner['ordner']) {
+            continue;
+        }
+        $farben = [];
+        foreach (ordner_inhalt($ordner['pfad']) as $datei) {
+            if (preg_match('/-(farbig|negativ|dunkel|weiss|terrakotta)-(\d+)px\.png$/', $datei['name'], $m)) {
+                $farben[$m[1]][(int) $m[2]] = $datei['pfad'];
+            }
+        }
+        foreach ($farben as &$groessen) {
+            ksort($groessen);
+        }
+        $varianten[] = ['name' => $ordner['name'], 'farben' => $farben];
+    }
+    ansicht('marke', [
+        'titel' => 'Marke und Logos',
+        'aktiv' => 'marke',
+        'varianten' => $varianten,
+        'svgs' => array_values(array_filter(dateien_rekursiv('Marke/logo-paket/vektor/svg'), static fn ($d) => str_ends_with($d['name'], '.svg'))),
+        'pdfs' => array_values(array_filter(dateien_rekursiv('Marke/logo-paket/vektor/pdf'), static fn ($d) => str_ends_with($d['name'], '.pdf'))),
+        'social' => array_values(array_filter(dateien_rekursiv('Marke/logo-paket/social'), static fn ($d) => $d['bild'])),
+        'muster' => array_values(array_filter(ordner_inhalt('Marke/muster'), static fn ($d) => !$d['ordner'] && $d['bild'])),
+        'kategorien' => array_values(array_filter(ordner_inhalt('Marke/kategorien'), static fn ($d) => !$d['ordner'] && $d['bild'])),
+        'icons' => array_values(array_filter(ordner_inhalt('Marke/icons'), static fn ($d) => !$d['ordner'] && $d['bild'])),
+        'zip' => class_exists('ZipArchive'),
+    ]);
+}
+
+function seite_pino(): void
+{
+    $abschnitte = [];
+    foreach (PINO_ABSCHNITTE as [$titel, $ordner, $flach, $text]) {
+        if (repo_datei($ordner) === null) {
+            continue;
+        }
+        $dateien = $flach
+            ? array_values(array_filter(ordner_inhalt($ordner), static fn ($d) => !$d['ordner']))
+            : dateien_rekursiv($ordner);
+        if (!$dateien) {
+            continue;
+        }
+        $abschnitte[] = [
+            'titel' => $titel, 'ordner' => $ordner, 'text' => $text,
+            'bilder' => array_values(array_filter($dateien, static fn ($d) => $d['bild'])),
+            'andere' => array_values(array_filter($dateien, static fn ($d) => !$d['bild'] && $d['name'] !== 'README.md')),
+        ];
+    }
+    ansicht('pino', ['titel' => 'Pino und Serie', 'aktiv' => 'pino', 'abschnitte' => $abschnitte]);
+}
+
+function youtube_id(string $url): ?string
+{
+    if (preg_match('#(?:youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|embed/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})#', $url, $m)) {
+        return $m[1];
+    }
+    return null;
+}
+
+function seite_videos(): void
+{
+    $dateien = array_values(array_filter(dateien_rekursiv('Erklaervideo'), static fn ($d) => str_starts_with(mime_typ($d['name']), 'video/')));
+    ansicht('videos', ['titel' => 'Erklärvideos', 'aktiv' => 'videos', 'videos' => eintraege('videos'), 'dateien' => $dateien]);
+}
+
+function seite_moodboard(): void
+{
+    $bereich = get('bereich');
+    $eintraege = array_key_exists($bereich, MOODBOARD_BEREICHE)
+        ? eintraege('moodboard', 'bereich = ?', [$bereich])
+        : eintraege('moodboard');
+    ansicht('moodboard', ['titel' => 'Moodboard', 'aktiv' => 'moodboard', 'eintraege' => $eintraege, 'bereich' => $bereich]);
+}
+
+function seite_social(): void
+{
+    $zeigeAlle = get('alle') === '1';
+    $beitraege = $zeigeAlle ? eintraege('beitraege') : eintraege('beitraege', "status <> 'Veröffentlicht'");
+    ansicht('social', [
+        'titel' => 'Social Media',
+        'aktiv' => 'social',
+        'kanaele' => eintraege('kanaele'),
+        'beitraege' => $beitraege,
+        'zeigeAlle' => $zeigeAlle,
+        'veroeffentlicht' => (int) db()->query("SELECT COUNT(*) FROM beitraege WHERE status = 'Veröffentlicht'")->fetchColumn(),
+    ]);
+}
+
+function seite_ausgaben(): void
+{
+    $jahr = preg_match('/^\d{4}$/', get('jahr')) ? get('jahr') : '';
+    $alle = $jahr !== '' ? eintraege('ausgaben', 'substr(datum,1,4) = ?', [$jahr]) : eintraege('ausgaben');
+    $proKategorie = [];
+    $proMonat = [];
+    $summe = 0;
+    foreach ($alle as $a) {
+        $summe += (int) $a['betrag_cent'];
+        $proKategorie[$a['kategorie']] = ($proKategorie[$a['kategorie']] ?? 0) + (int) $a['betrag_cent'];
+        $monat = substr($a['datum'], 0, 7);
+        $proMonat[$monat] = ($proMonat[$monat] ?? 0) + (int) $a['betrag_cent'];
+    }
+    arsort($proKategorie);
+    krsort($proMonat);
+    $jahre = array_column(db()->query('SELECT DISTINCT substr(datum,1,4) AS jahr FROM ausgaben ORDER BY jahr DESC')->fetchAll(), 'jahr');
+    ansicht('ausgaben', [
+        'titel' => 'Ausgaben',
+        'aktiv' => 'ausgaben',
+        'ausgaben' => $alle,
+        'summe' => $summe,
+        'proKategorie' => $proKategorie,
+        'proMonat' => array_slice($proMonat, 0, 12, true),
+        'jahre' => $jahre,
+        'jahr' => $jahr,
+    ]);
+}
+
+function seite_ausgaben_csv(): void
+{
+    header('Content-Type: text/csv; charset=UTF-8');
+    header('Content-Disposition: attachment; filename="layerlokal-ausgaben-' . heute() . '.csv"');
+    $aus = fopen('php://output', 'wb');
+    fwrite($aus, "\xEF\xBB\xBF"); // damit Excel die Umlaute erkennt
+    fputcsv($aus, ['Datum', 'Wofür', 'Kategorie', 'Kanal', 'Betrag (EUR)', 'Beleg', 'Notiz'], ';');
+    foreach (eintraege('ausgaben') as $a) {
+        fputcsv($aus, [
+            datum_de($a['datum']), $a['beschreibung'], $a['kategorie'], $a['kanal'],
+            number_format(((int) $a['betrag_cent']) / 100, 2, ',', ''), $a['beleg'] !== '' ? 'ja' : 'nein', $a['notiz'],
+        ], ';');
+    }
+    fclose($aus);
+    exit;
+}
+
+// ------------------------------------------------------------ Markdown (einfach)
+
+/** Kleines, sicheres Markdown für README-Dateien: Überschriften, Listen, Tabellen, Links, fett, Code. */
+function markdown(string $text, string $ordner = ''): string
+{
+    $zeilen = preg_split('/\r?\n/', $text) ?: [];
+    $html = '';
+    $liste = false;
+    $tabelle = false;
+    $code = false;
+    $absatz = [];
+    $absatzEnde = static function () use (&$absatz, &$html, $ordner): void {
+        if ($absatz) {
+            $html .= '<p>' . md_inline(implode(' ', $absatz), $ordner) . '</p>';
+            $absatz = [];
+        }
+    };
+    foreach ($zeilen as $zeile) {
+        if (str_starts_with(trim($zeile), '```')) {
+            $absatzEnde();
+            $html .= $code ? '</code></pre>' : '<pre><code>';
+            $code = !$code;
+            continue;
+        }
+        if ($code) {
+            $html .= e($zeile) . "\n";
+            continue;
+        }
+        $istListe = preg_match('/^\s*[-*]\s+(.*)$/', $zeile, $lm) === 1;
+        $istTabelle = str_starts_with(trim($zeile), '|');
+        if ($liste && !$istListe) {
+            $html .= '</ul>';
+            $liste = false;
+        }
+        if ($tabelle && !$istTabelle) {
+            $html .= '</tbody></table></div>';
+            $tabelle = false;
+        }
+        if (trim($zeile) === '') {
+            $absatzEnde();
+        } elseif (preg_match('/^(#{1,4})\s+(.*)$/', $zeile, $m)) {
+            $absatzEnde();
+            $ebene = min(4, strlen($m[1]) + 1);
+            $html .= "<h$ebene>" . md_inline($m[2], $ordner) . "</h$ebene>";
+        } elseif ($istListe) {
+            $absatzEnde();
+            if (!$liste) {
+                $html .= '<ul>';
+                $liste = true;
+            }
+            $inhalt = preg_replace('/^\[( |x)\]\s*/', '', $lm[1], 1, $haken);
+            $zeichen = $haken ? (str_starts_with($lm[1], '[x]') ? '☑ ' : '☐ ') : '';
+            $html .= '<li>' . $zeichen . md_inline((string) $inhalt, $ordner) . '</li>';
+        } elseif ($istTabelle) {
+            $absatzEnde();
+            $zellen = array_map('trim', explode('|', trim(trim($zeile), '|')));
+            if (preg_match('/^[\s|:-]+$/', $zeile)) {
+                continue;
+            }
+            if (!$tabelle) {
+                $html .= '<div class="tabelle-rahmen"><table><thead><tr>';
+                foreach ($zellen as $z) {
+                    $html .= '<th>' . md_inline($z, $ordner) . '</th>';
+                }
+                $html .= '</tr></thead><tbody>';
+                $tabelle = true;
+            } else {
+                $html .= '<tr>' . implode('', array_map(static fn ($z) => '<td>' . md_inline($z, $ordner) . '</td>', $zellen)) . '</tr>';
+            }
+        } elseif (str_starts_with($zeile, '>')) {
+            $absatzEnde();
+            $html .= '<blockquote>' . md_inline(ltrim(substr($zeile, 1)), $ordner) . '</blockquote>';
+        } else {
+            $absatz[] = trim($zeile);
+        }
+    }
+    $absatzEnde();
+    if ($liste) {
+        $html .= '</ul>';
+    }
+    if ($tabelle) {
+        $html .= '</tbody></table></div>';
+    }
+    if ($code) {
+        $html .= '</code></pre>';
+    }
+    return $html;
+}
+
+function md_inline(string $text, string $ordner): string
+{
+    $text = e($text);
+    $text = preg_replace('/`([^`]+)`/', '<code>$1</code>', $text);
+    $text = preg_replace('/\*\*([^*]+)\*\*/', '<strong>$1</strong>', $text);
+    $text = preg_replace('/(?<![*\w])\*([^*]+)\*(?!\w)/', '<em>$1</em>', $text);
+    return (string) preg_replace_callback('/\[([^\]]+)\]\(([^)\s]+)\)/', static function ($m) use ($ordner) {
+        $ziel = html_entity_decode($m[2], ENT_QUOTES, 'UTF-8');
+        if (preg_match('#^https?://#i', $ziel)) {
+            return '<a href="' . e($ziel) . '" target="_blank" rel="noopener">' . $m[1] . '</a>';
+        }
+        // Relative Links zeigen auf Dateien oder Ordner im Repo.
+        $teile = [];
+        foreach (explode('/', ($ordner !== '' ? $ordner . '/' : '') . rawurldecode($ziel)) as $t) {
+            if ($t === '..') {
+                array_pop($teile);
+            } elseif ($t !== '' && $t !== '.') {
+                $teile[] = $t;
+            }
+        }
+        $pfad = implode('/', $teile);
+        $absolut = repo_datei($pfad);
+        if ($absolut === null) {
+            return $m[1];
+        }
+        $url = is_dir($absolut) ? '/dateien?pfad=' . rawurlencode($pfad) : datei_url($pfad);
+        return '<a href="' . e($url) . '">' . $m[1] . '</a>';
+    }, $text);
+}

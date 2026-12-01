@@ -1,0 +1,42 @@
+# Marketing-Zentrale (marketing.layerlokal.de)
+
+Passwortgeschützte Website für das LayerLokal-Marketing. Sie zeigt den Inhalt dieses Repos (Logos, Pino, Konzepte, Videos) zum Ansehen und Herunterladen. Bearbeiten kann man dort:
+
+- **Ausgaben** mit Beleg, Summen nach Monat und Kategorie, CSV-Export für Excel
+- **Social Media**: Kanäle und Posting-Plan
+- **Erklärvideos**: Links (YouTube wird direkt abgespielt) und Stand
+- **Moodboard**: Bilder hochladen, Bereich und Notiz
+
+Anmeldung: ein gemeinsames Passwort **oder** „Mit Google anmelden“, nur für `layerlokal@gmail.com`.
+
+## Wo liegt was
+
+| Was | Wo |
+| --- | --- |
+| Programm (PHP 8.1+, SQLite, keine Abhängigkeiten) | `zentrale/` in diesem Repo |
+| Weiterleitung aller Adressen über die Anmeldung | `.htaccess` im Repo-Hauptordner |
+| Logos, Farben, Schrift (Kopie aus dem App-Repo `docs/design/designsystem`) | `Marke/` |
+| Passwort-Hash, Google-Zugang, Datenbank, Uploads, Sitzungen | **nicht im Repo**: Ordner `layerlokal-private/marketing/` neben `public_html` auf dem Webspace |
+
+Das Repo ist öffentlich. Deshalb landen Passwörter, Ausgaben und hochgeladene Bilder nur im privaten Ordner auf dem Server.
+
+## Einrichtung bei Hostinger
+
+1. Subdomain `marketing.layerlokal.de` anlegen, SSL aktivieren, PHP 8.3 wählen.
+2. Unter „Erweitert → Git“ dieses Repo (`https://github.com/Fatih624/layerlokal-marketing.git`, Branch `main`) in den Ordner der Subdomain deployen und die automatische Bereitstellung (Webhook) einschalten. Danach ist jede Änderung in `main` nach kurzer Zeit online.
+3. `https://marketing.layerlokal.de` öffnen. Die Zentrale legt den privaten Ordner an und darin die Datei `einrichtungscode.txt`. Den Code im Dateimanager ablesen und das Passwort festlegen.
+4. Unter „Einstellungen“ optional „Mit Google anmelden“ einrichten. Die Anleitung mit der passenden Weiterleitungs-URI steht dort.
+
+## Sicherung
+
+Den Ordner `layerlokal-private/marketing/` im Dateimanager als ZIP herunterladen. Er enthält alles, was in der Zentrale eingetragen oder hochgeladen wurde.
+
+## Lokal ausprobieren
+
+```
+LL_ZENTRALE_PRIVAT=/tmp/zentrale-daten php -S 127.0.0.1:8099 zentrale/dev-router.php
+```
+
+## Neue Bereiche
+
+Bearbeitbare Bereiche sind in `zentrale/lib/sammlungen.php` beschrieben (Felder, Pflichtfelder, Auswahllisten). Neue Tabellen in `schema_anlegen()` in `zentrale/lib/grundlagen.php` ergänzen. Galerien im Bereich „Pino und Serie“ stehen in `PINO_ABSCHNITTE` in `zentrale/lib/seiten.php`.

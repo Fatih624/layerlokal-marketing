@@ -1,0 +1,96 @@
+/* LayerLokal · Nachbarschaft — erzeugt aus tokens.json. Nicht von Hand ändern. */
+:root, [data-theme="hell"] {
+  --surface: #fbf6ef;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f3e9dc;
+  --line: #e4d4c2;
+  --line-strong: #8f7b6b;
+  --ink: #2b211b;
+  --ink-muted: #6b5a4e;
+  --terrakotta: #b5502f;
+  --terrakotta-strong: #93401f;
+  --terrakotta-soft: #f7dfd2;
+  --on-terrakotta: #ffffff;
+  --salbei: #3f6b4a;
+  --salbei-soft: #e1ecdf;
+  --senf: #8a5a00;
+  --senf-soft: #fbecc8;
+  --fehler: #a1123a;
+  --fehler-soft: #fbe2ea;
+  --schicht-1: #f3d2c1;
+  --schicht-2: #e8b49a;
+  --focus: #93401f;
+  --brand: var(--terrakotta);
+  --brand-strong: var(--terrakotta-strong);
+  --brand-soft: var(--terrakotta-soft);
+  --on-brand: var(--on-terrakotta);
+  --success: var(--salbei);
+  --success-soft: var(--salbei-soft);
+  --warning: var(--senf);
+  --warning-soft: var(--senf-soft);
+  --danger: var(--fehler);
+  --danger-soft: var(--fehler-soft);
+  --shadow-card: 0 1px 2px rgba(43,33,27,0.06), 0 8px 24px rgba(43,33,27,0.08);
+  --shadow-layer: 6px 6px 0 #f3d2c1, 12px 12px 0 #e8b49a;
+}
+[data-theme="dunkel"] {
+  --surface: #1f1915;
+  --surface-raised: #2a221d;
+  --surface-sunken: #171210;
+  --line: #41352d;
+  --line-strong: #8c7a6c;
+  --ink: #f5ebe0;
+  --ink-muted: #c2b2a3;
+  --terrakotta: #e0805e;
+  --terrakotta-strong: #f0a284;
+  --terrakotta-soft: #4a2a1e;
+  --on-terrakotta: #1f1915;
+  --salbei: #9cc8a5;
+  --salbei-soft: #24352a;
+  --senf: #f0c060;
+  --senf-soft: #3d2f12;
+  --fehler: #ff9bbb;
+  --fehler-soft: #4a1426;
+  --schicht-1: #4a2a1e;
+  --schicht-2: #6b3a26;
+  --focus: #f0a284;
+  --brand: var(--terrakotta);
+  --brand-strong: var(--terrakotta-strong);
+  --brand-soft: var(--terrakotta-soft);
+  --on-brand: var(--on-terrakotta);
+  --success: var(--salbei);
+  --success-soft: var(--salbei-soft);
+  --warning: var(--senf);
+  --warning-soft: var(--senf-soft);
+  --danger: var(--fehler);
+  --danger-soft: var(--fehler-soft);
+  --shadow-card: 0 1px 2px rgba(0,0,0,0.4), 0 8px 24px rgba(0,0,0,0.35);
+  --shadow-layer: 6px 6px 0 #4a2a1e, 12px 12px 0 #6b3a26;
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+  --control-h: 48px;
+  --control-h-sm: 36px;
+  --touch-min: 44px;
+  --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@font-face { font-family: 'Manrope'; src: url('fonts/Manrope-Variable.woff2') format('woff2'); font-weight: 200 800; font-style: normal; font-display: swap; }
+.display { font-family: var(--font-sans); font-size: 44px; line-height: 48px; font-weight: 800; letter-spacing: -0.02em; }
+.titel-1 { font-family: var(--font-sans); font-size: 32px; line-height: 38px; font-weight: 800; letter-spacing: -0.015em; }
+.titel-2 { font-family: var(--font-sans); font-size: 24px; line-height: 30px; font-weight: 750; letter-spacing: -0.01em; }
+.titel-3 { font-family: var(--font-sans); font-size: 18px; line-height: 24px; font-weight: 750; }
+.text { font-family: var(--font-sans); font-size: 16px; line-height: 26px; font-weight: 500; }
+.text-klein { font-family: var(--font-sans); font-size: 14px; line-height: 22px; font-weight: 500; }
+.label { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 700; }
+.hinweis { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 600; }
