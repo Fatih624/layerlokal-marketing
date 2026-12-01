@@ -9,7 +9,7 @@
  */
 declare(strict_types=1);
 
-const ZENTRALE_VERSION = '1.2.1';
+const ZENTRALE_VERSION = '1.3.0';
 const SITZUNG_TAGE = 30;
 const ANMELDE_FENSTER_SEKUNDEN = 900;
 const ANMELDE_VERSUCHE = 10;
@@ -175,6 +175,30 @@ function schema_anlegen(PDO $db): void
             quelle TEXT NOT NULL DEFAULT '',
             bereich TEXT NOT NULL,
             notiz TEXT NOT NULL DEFAULT '',
+            erstellt TEXT NOT NULL,
+            geaendert TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS folgenboard (
+            id INTEGER PRIMARY KEY,
+            folge INTEGER NOT NULL,
+            art TEXT NOT NULL,
+            titel TEXT NOT NULL DEFAULT '',
+            bild TEXT NOT NULL DEFAULT '',
+            quelle TEXT NOT NULL DEFAULT '',
+            notiz TEXT NOT NULL DEFAULT '',
+            erstellt TEXT NOT NULL,
+            geaendert TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS storyboard (
+            id INTEGER PRIMARY KEY,
+            folge INTEGER NOT NULL,
+            nr INTEGER NOT NULL,
+            bild TEXT NOT NULL DEFAULT '',
+            titel TEXT NOT NULL DEFAULT '',
+            zeit TEXT NOT NULL DEFAULT '',
+            kamera TEXT NOT NULL DEFAULT '',
+            handlung TEXT NOT NULL DEFAULT '',
+            ton TEXT NOT NULL DEFAULT '',
             erstellt TEXT NOT NULL,
             geaendert TEXT NOT NULL
         );

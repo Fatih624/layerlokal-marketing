@@ -6,6 +6,8 @@ Passwortgeschützte Website für das LayerLokal-Marketing. Sie zeigt den Inhalt 
 - **Social Media**: Kanäle und Posting-Plan
 - **Erklärvideos**: Links (YouTube wird direkt abgespielt) und Stand
 - **Moodboard**: Bilder hochladen, Bereich und Notiz. Die Bereiche folgen der FLOW-Formel (Formen, Licht und Farbe, Oberfläche, Welt und Kamera)
+- **Pino und Serie**: Sparte **Charaktere** (Mina, Pino, Riko, festgelegt in `CHARAKTERE` in `zentrale/lib/seiten.php`), Orte, Konzepte und weitere Figuren aus dem Repo
+- **Folgen** (`/folge/1` usw., festgelegt in `FOLGEN` in `zentrale/lib/seiten.php`): eigenes Moodboard mit Bildern, Zeichnungen und Notizen, eine Zeichenfläche (Maus, Finger, Stift mit Druckstärke) und das Storyboard mit Bild, Zeit, Kamera, Handlung und Ton pro Einstellung. Storyboard-Entwürfe als Bilder in `Pino-Produktion/Folge-01/Storyboard/` erscheinen dort automatisch.
 - **Pino und Serie → Stil** (nur ansehen): Art Direction der Serie aus `Pino-Konzepte/Pinos-Stil.md` mit Farben, Referenzbildern und kopierbaren KI-Prompts. Änderungen am Stil in dieser Datei machen.
 - **Webseite & Traffic**: Besucher, Herkunft, Kampagnen, Geräte, Lesezeit und der Weg bis zur Anmeldung auf layerlokal.de, dazu ein Baukasten für Kampagnen-Links (Flyer, QR-Code, Bio). Liest `layerlokal-private/statistik.sqlite`, die die Landingpage ohne Cookies und ohne IP-Adressen schreibt (anderer Ort über `statistik_datei` in `zentrale.json`).
 

@@ -11,6 +11,7 @@ require __DIR__ . '/lib/anmeldung.php';
 require __DIR__ . '/lib/sammlungen.php';
 require __DIR__ . '/lib/dateien.php';
 require __DIR__ . '/lib/seiten.php';
+require __DIR__ . '/lib/folgen.php';
 require __DIR__ . '/lib/webstatistik.php';
 
 sicherheits_header();
@@ -77,6 +78,15 @@ if (preg_match('#^/eintrag/([a-z]+)/(\d+)/loeschen$#', $pfad, $m) && $methode ==
 }
 if (preg_match('#^/upload/([a-z]+)/(\d+)/([a-z_]+)$#', $pfad, $m)) {
     seite_upload_zeigen($m[1], (int) $m[2], $m[3]);
+    exit;
+}
+
+if (preg_match('#^/folge/(\d+)$#', $pfad, $m)) {
+    seite_folge((int) $m[1]);
+    exit;
+}
+if (preg_match('#^/folge/(\d+)/zeichnung$#', $pfad, $m) && $methode === 'POST') {
+    zeichnung_speichern((int) $m[1]);
     exit;
 }
 

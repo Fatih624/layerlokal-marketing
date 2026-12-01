@@ -127,7 +127,41 @@ function sammlungen(): array
                 'notiz' => ['label' => 'Was gefällt dir daran?', 'typ' => 'langtext', 'hilfe' => 'Und was davon passt zu Pino? Zum Beispiel „Licht passt, Figuren zu glatt“.'],
             ],
         ],
+        // Arbeitsseite einer Folge (/folge/<nr>): Moodboard mit Bildern, Zeichnungen und Notizen
+        'folgenboard' => [
+            'tabelle' => 'folgenboard', 'einzahl' => 'Moodboard-Eintrag', 'anker' => '#moodboard', 'zurueck' => '/pino', 'folge_bezug' => true, 'sortierung' => 'id DESC',
+            'felder' => [
+                'folge' => ['label' => 'Folge', 'typ' => 'versteckt', 'standard' => '1'],
+                'art' => ['label' => 'Art', 'typ' => 'auswahl', 'pflicht' => true, 'optionen' => ['Bild', 'Notiz', 'Zeichnung'], 'standard' => 'Bild'],
+                'bild' => ['label' => 'Bild', 'typ' => 'datei', 'typen' => BILD_TYPEN, 'hilfe' => 'JPG, PNG, WebP oder GIF, höchstens 20 MB. Bei Notizen leer lassen.'],
+                'titel' => ['label' => 'Titel', 'typ' => 'text'],
+                'notiz' => ['label' => 'Notiz', 'typ' => 'langtext'],
+                'quelle' => ['label' => 'Quelle (Link)', 'typ' => 'url'],
+            ],
+        ],
+        'storyboard' => [
+            'tabelle' => 'storyboard', 'einzahl' => 'Storyboard-Bild', 'zurueck' => '/pino', 'folge_bezug' => true, 'anker' => '#storyboard', 'sortierung' => 'nr ASC, id ASC',
+            'felder' => [
+                'folge' => ['label' => 'Folge', 'typ' => 'versteckt', 'standard' => '1'],
+                'nr' => ['label' => 'Nummer', 'typ' => 'zahl', 'pflicht' => true, 'hilfe' => 'Reihenfolge im Storyboard. Zum Einschieben z. B. 25 zwischen 20 und 30.'],
+                'bild' => ['label' => 'Bild', 'typ' => 'datei', 'typen' => BILD_TYPEN, 'hilfe' => 'Skizze oder Standbild. Zeichnen geht direkt auf der Folgenseite.'],
+                'titel' => ['label' => 'Einstellung', 'typ' => 'text', 'hilfe' => 'Kurz, z. B. „Wagen kippt am Riegerplatz“.'],
+                'zeit' => ['label' => 'Zeit im Film', 'typ' => 'text', 'hilfe' => 'Z. B. 0:08–0:12.'],
+                'kamera' => ['label' => 'Kamera', 'typ' => 'text', 'hilfe' => 'Z. B. Halbtotale, Kamera auf Kinderhöhe, langsamer Schwenk.'],
+                'handlung' => ['label' => 'Was passiert', 'typ' => 'langtext'],
+                'ton' => ['label' => 'Ton und Dialog', 'typ' => 'langtext'],
+            ],
+        ],
     ];
+}
+
+/** Einträge einer Folge führen zurück auf deren Arbeitsseite. */
+function folge_rueckweg(array $s, array $werte): array
+{
+    if (!empty($s['folge_bezug'])) {
+        $s['zurueck'] = '/folge/' . max(1, (int) ($werte['folge'] ?? 1)) . ($s['anker'] ?? '');
+    }
+    return $s;
 }
 
 function sammlung(string $name): array
@@ -184,6 +218,7 @@ function seite_formular(string $name, ?int $id): void
             }
         }
     }
+    $s = folge_rueckweg($s, $werte);
     $fehler = [];
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -226,6 +261,7 @@ function seite_formular(string $name, ?int $id): void
                     }
                     break;
                 case 'zahl':
+                case 'versteckt':
                     $wert = (int) $wert;
                     break;
             }
@@ -253,6 +289,12 @@ function seite_formular(string $name, ?int $id): void
                     }
                 }
             }
+        }
+        if ($name === 'folgenboard' && empty($speichern['bild']) && empty($eintrag['bild']) && ($speichern['titel'] ?? '') === '' && ($speichern['notiz'] ?? '') === '' && !isset($fehler['bild'])) {
+            $fehler['notiz'] = 'Bitte ein Bild hochladen oder eine Notiz schreiben.';
+        }
+        if (!empty($s['folge_bezug']) && !isset(FOLGEN[(int) ($speichern['folge'] ?? 0)])) {
+            fehlerseite(400, 'Diese Folge gibt es nicht.');
         }
         if ($name === 'moodboard' && empty($speichern['bild']) && empty($eintrag['bild']) && ($speichern['quelle'] ?? '') === '' && !isset($fehler['bild'])) {
             $fehler['bild'] = 'Bitte ein Bild hochladen oder einen Link angeben.';
@@ -286,7 +328,7 @@ function seite_formular(string $name, ?int $id): void
 
     ansicht('formular', [
         'titel' => ($id === null ? 'Neu: ' : 'Bearbeiten: ') . $s['einzahl'],
-        'aktiv' => ltrim($s['zurueck'], '/'),
+        'aktiv' => !empty($s['folge_bezug']) ? 'pino' : ltrim($s['zurueck'], '/'),
         'sammlung' => $s,
         'id' => $id,
         'eintrag' => $eintrag,
@@ -300,6 +342,7 @@ function seite_loeschen(string $name, int $id): void
     csrf_pruefen();
     $s = sammlung($name);
     $eintrag = eintrag_laden($s, $id);
+    $s = folge_rueckweg($s, $eintrag);
     db()->prepare('DELETE FROM ' . $s['tabelle'] . ' WHERE id = ?')->execute([$id]);
     foreach ($s['felder'] as $feld => $def) {
         if ($def['typ'] === 'datei' && !empty($eintrag[$feld])) {

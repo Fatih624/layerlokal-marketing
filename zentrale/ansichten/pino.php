@@ -1,8 +1,10 @@
 <header class="kopf">
   <h1 class="titel-1">Pino und Serie</h1>
-  <p>„Pinos Nachbarschaft“: Figuren, Konzepte, Storyboards und Produktion der Pilotfolge „Das vierte Rad“. Alles direkt aus dem Marketing-Repo.</p>
+  <p>„Pinos Nachbarschaft“: Charaktere, Orte, Konzepte und die Arbeit an den Folgen. Alles direkt aus dem Marketing-Repo.</p>
   <?php $reiter = 'material'; include __DIR__ . '/pino-reiter.php'; ?>
   <nav class="sprungliste" aria-label="Abschnitte">
+    <a href="#charaktere">Charaktere</a>
+    <a href="#folgen">Drehbuch und Produktion</a>
     <?php foreach ($abschnitte as $i => $a): ?><a href="#abschnitt-<?= $i ?>"><?= e($a['titel']) ?></a><?php endforeach; ?>
   </nav>
 </header>
@@ -16,6 +18,40 @@
   </span>
   <span class="stil-karte__mehr">Stil ansehen →</span>
 </a>
+
+<section class="abschnitt" id="charaktere">
+  <h2 class="titel-2">Charaktere</h2>
+  <nav class="sprungliste sprungliste--klein" aria-label="Charaktere">
+    <?php foreach ($charaktere as $c): ?><a href="#figur-<?= e(strtolower($c['name'])) ?>"><?= e($c['name']) ?></a><?php endforeach; ?>
+  </nav>
+  <?php foreach ($charaktere as $c): ?>
+    <div class="karte figur" id="figur-<?= e(strtolower($c['name'])) ?>">
+      <div class="abschnitt__kopf">
+        <h3 class="titel-3"><?= e($c['name']) ?></h3>
+        <a href="/dateien?pfad=<?= e(rawurlencode($c['ordner'])) ?>">Ordner öffnen</a>
+      </div>
+      <p class="gedaempft"><?= e($c['text']) ?></p>
+      <?php $bilder = $c['bilder']; $andere = $c['andere']; include __DIR__ . '/dateien-galerie.php'; ?>
+    </div>
+  <?php endforeach; ?>
+</section>
+
+<section class="abschnitt" id="folgen">
+  <h2 class="titel-2">Drehbuch und Produktion</h2>
+  <p class="gedaempft">Jede Folge hat eine eigene Arbeitsseite mit Moodboard, Zeichenfläche, Notizen und Storyboard.</p>
+  <div class="folgen">
+    <?php foreach ($folgen as $f): ?>
+      <a class="karte folgen-karte" href="/folge/<?= (int) $f['nr'] ?>">
+        <span class="folgen-karte__nr">Folge <?= (int) $f['nr'] ?></span>
+        <strong class="titel-3"><?= e($f['titel']) ?></strong>
+        <span class="gedaempft"><?= e($f['text']) ?></span>
+        <span class="hinweis"><?= (int) $f['board'] ?> im Moodboard · <?= (int) $f['panels'] ?> Storyboard-Bilder</span>
+        <span class="stil-karte__mehr">Folge öffnen →</span>
+      </a>
+    <?php endforeach; ?>
+  </div>
+</section>
+
 <?php foreach ($abschnitte as $i => $a): ?>
 <section class="abschnitt" id="abschnitt-<?= $i ?>">
   <div class="abschnitt__kopf">
@@ -24,22 +60,6 @@
     <?php if (class_exists('ZipArchive')): ?><a href="/zip?pfad=<?= e(rawurlencode($a['ordner'])) ?>">Als ZIP</a><?php endif; ?>
   </div>
   <p class="gedaempft"><?= e($a['text']) ?></p>
-  <?php if ($a['bilder']): ?>
-    <div class="galerie">
-      <?php foreach ($a['bilder'] as $d): ?>
-        <figure>
-          <a href="<?= e(datei_url($d['pfad'])) ?>"><img src="<?= e(vorschau_url($d['pfad'])) ?>" alt="<?= e(pathinfo($d['name'], PATHINFO_FILENAME)) ?>" loading="lazy"></a>
-          <figcaption><a href="<?= e(datei_url($d['pfad'], true)) ?>" title="Herunterladen"><?= e(pathinfo($d['name'], PATHINFO_FILENAME)) ?></a> <span class="hinweis"><?= e(groesse_de($d['groesse'])) ?></span></figcaption>
-        </figure>
-      <?php endforeach; ?>
-    </div>
-  <?php endif; ?>
-  <?php if ($a['andere']): ?>
-    <ul class="dateiliste">
-      <?php foreach ($a['andere'] as $d): ?>
-        <li><a href="<?= e(datei_url($d['pfad'])) ?>"><?= e($d['name']) ?></a> <span class="hinweis"><?= e(groesse_de($d['groesse'])) ?></span></li>
-      <?php endforeach; ?>
-    </ul>
-  <?php endif; ?>
+  <?php $bilder = $a['bilder']; $andere = $a['andere']; include __DIR__ . '/dateien-galerie.php'; ?>
 </section>
 <?php endforeach; ?>

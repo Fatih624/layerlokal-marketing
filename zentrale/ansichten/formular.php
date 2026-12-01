@@ -7,6 +7,7 @@
   <?= csrf_feld() ?>
   <?php foreach ($sammlung['felder'] as $feld => $def):
       $wert = $werte[$feld] ?? '';
+      if ($def['typ'] === 'versteckt') { echo '<input type="hidden" name="' . e($feld) . '" value="' . e($wert) . '">'; continue; }
       $fehlerText = $fehler[$feld] ?? '';
       $attr = 'name="' . e($feld) . '" id="feld-' . e($feld) . '"' . (!empty($def['pflicht']) && $def['typ'] !== 'datei' ? ' required' : '') . ($fehlerText ? ' aria-invalid="true" aria-describedby="fehler-' . e($feld) . '"' : '');
   ?>
