@@ -28,6 +28,16 @@
     document.querySelectorAll('[data-farbe]').forEach((el) => { el.style.background = el.dataset.farbe; });
     document.querySelectorAll('[data-anteil]').forEach((el) => { el.style.width = `${el.dataset.anteil}%`; });
 
+    // Textblöcke (Prompts, Stil-Sätze) mit Kopier-Knopf versehen
+    document.querySelectorAll('.markdown--kopierbar pre').forEach((pre) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'knopf knopf--klein kopier-knopf';
+      b.textContent = 'Kopieren';
+      b.dataset.kopieren = pre.textContent.trim();
+      pre.appendChild(b);
+    });
+
     // Farbcode kopieren
     document.querySelectorAll('[data-kopieren]').forEach((el) => {
       el.addEventListener('click', async () => {

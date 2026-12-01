@@ -5,7 +5,8 @@ Passwortgeschützte Website für das LayerLokal-Marketing. Sie zeigt den Inhalt 
 - **Ausgaben** mit Beleg, Summen nach Monat und Kategorie, CSV-Export für Excel
 - **Social Media**: Kanäle und Posting-Plan
 - **Erklärvideos**: Links (YouTube wird direkt abgespielt) und Stand
-- **Moodboard**: Bilder hochladen, Bereich und Notiz
+- **Moodboard**: Bilder hochladen, Bereich und Notiz. Die Bereiche folgen der FLOW-Formel (Formen, Licht und Farbe, Oberfläche, Welt und Kamera)
+- **Pinos Stil** (nur ansehen): Art Direction der Serie aus `Pino-Konzepte/Pinos-Stil.md` mit Farben, Referenzbildern und kopierbaren KI-Prompts. Änderungen am Stil in dieser Datei machen.
 - **Webseite & Traffic**: Besucher, Herkunft, Kampagnen, Geräte, Lesezeit und der Weg bis zur Anmeldung auf layerlokal.de, dazu ein Baukasten für Kampagnen-Links (Flyer, QR-Code, Bio). Liest `layerlokal-private/statistik.sqlite`, die die Landingpage ohne Cookies und ohne IP-Adressen schreibt (anderer Ort über `statistik_datei` in `zentrale.json`).
 
 Anmeldung: ein gemeinsames Passwort **oder** „Mit Google anmelden“, nur für `layerlokal@gmail.com`.
