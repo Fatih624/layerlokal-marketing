@@ -328,3 +328,42 @@ tr.ueberfaellig td:first-child { box-shadow: inset 4px 0 0 var(--warning); }
 .stil-karte__flow .flow__buchstabe { width: 34px; height: 34px; font-size: 16px; }
 .stil-karte__mehr { font-weight: 700; color: var(--brand-strong); }
 [data-theme="dunkel"] .stil-karte { background: var(--surface-raised); border-color: var(--line); }
+
+/* Pino und Serie: Charaktere und Folgen */
+.sprungliste--klein a { padding: 4px 12px; font-size: 13px; }
+.figur { scroll-margin-top: var(--space-5); }
+.folgen { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-4); }
+.folgen-karte { text-decoration: none; color: inherit; box-shadow: var(--shadow-layer); transition: transform .15s ease; }
+.folgen-karte:hover { transform: translate(-2px, -2px); }
+.folgen-karte__nr { font-size: 13px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: var(--brand); }
+.folgen-karte .stil-karte__mehr { margin-top: auto; }
+
+/* Folgenseite */
+.abschnitt[id] { scroll-margin-top: var(--space-5); }
+.notiz-schnell { max-width: 640px; background: var(--senf-soft); border-color: transparent; }
+.notiz-schnell input, .notiz-schnell textarea { width: 100%; }
+.moodboard__eintrag--notiz { background: var(--senf-soft); border-color: transparent; transform: rotate(-0.4deg); }
+.moodboard__eintrag--notiz:nth-child(even) { transform: rotate(0.5deg); }
+.zeichnen { gap: var(--space-4); }
+.zeichnen__leiste { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); align-items: center; }
+.zeichnen__gruppe { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.zeichnen__leiste [aria-pressed="true"].knopf { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.farbknopf { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--line-strong); cursor: pointer; padding: 0; }
+.farbknopf[aria-pressed="true"] { outline: 3px solid var(--brand); outline-offset: 2px; }
+.zeichnen__staerke { display: inline-flex; gap: var(--space-2); align-items: center; font-size: 14px; font-weight: 650; }
+.datei-knopf { position: relative; overflow: hidden; }
+.datei-knopf input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.zeichnen__flaeche { position: relative; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--line-strong); border-radius: var(--radius-md); overflow: hidden; background: #fff; }
+.zeichnen__flaeche canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; display: block; }
+.zeichnen__raster { position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(to right, transparent calc(33.333% - 1px), rgba(181,80,47,.45) calc(33.333% - 1px), rgba(181,80,47,.45) 33.333%, transparent 33.333%, transparent calc(66.666% - 1px), rgba(181,80,47,.45) calc(66.666% - 1px), rgba(181,80,47,.45) 66.666%, transparent 66.666%),
+                    linear-gradient(to bottom, transparent calc(33.333% - 1px), rgba(181,80,47,.45) calc(33.333% - 1px), rgba(181,80,47,.45) 33.333%, transparent 33.333%, transparent calc(66.666% - 1px), rgba(181,80,47,.45) calc(66.666% - 1px), rgba(181,80,47,.45) 66.666%, transparent 66.666%); }
+.zeichnen__raster[hidden] { display: none; }
+.zeichnen__speichern { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+.zeichnen__speichern input[type="text"] { flex: 1 1 180px; }
+.storyboard { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-4); counter-reset: none; }
+.storyboard__bild { padding: 0; overflow: hidden; gap: 0; }
+.storyboard__bild img, .storyboard__leer { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #fff; border-bottom: 1px solid var(--line); display: block; }
+.storyboard__leer { display: grid; place-items: center; color: var(--ink-muted); font-weight: 700; background: var(--surface-sunken); text-decoration: none; }
+.storyboard__text { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); font-size: 14px; line-height: 21px; align-items: flex-start; }
+.storyboard__kopf { display: flex; gap: var(--space-2); align-items: center; }
