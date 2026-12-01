@@ -4,46 +4,7 @@
  */
 declare(strict_types=1);
 
-/**
- * Charaktere im Bereich „Pino und Serie“. „quellen“ sind Ordner (mit Unterordnern) oder einzelne Dateien im Repo.
- * Neue Figur: einfach einen Eintrag ergänzen. „ordner“ ist der Hauptordner für „Ordner öffnen“ und „Als ZIP“.
- */
-const CHARAKTERE = [
-    'Mina' => [
-        'text' => 'Neugierige Tüftlerin mit Locken und petrolfarbener Latzhose. Vorlage, Meshy-Modell, Gesichtsstudien und Rig.',
-        'ordner' => 'Pino-Produktion/Assets/Charaktere/Mina',
-        'quellen' => [
-            'Pino-Produktion/Assets/Charaktere/Mina/Mina-Ausdruecke-Vorlage.png',
-            'Pino-Konzepte/Meshy-Referenzen/Mina-T-Pose.png',
-            'Pino-Produktion/Assets/Charaktere/Mina',
-            'Pino-Konzepte/Grease-Pencil/Mina-und-Sami-Gesichtsstil.png',
-            'Pino-Produktion/Animationen/Mina-Gesichtsstudie',
-            'Pino-Produktion/Assets/Modelle/Rig-Animationen/Mina-QA',
-            'Pino-Konzepte/LayerLokal-Pino-Konzeptbuch-Mina.pdf',
-            'Pino-Produktion/Animationen/Mina-Rig-und-Bewegungen.blend',
-            'Pino-Produktion/Assets/Modelle/Meshy-Originale/Mina',
-        ],
-    ],
-    'Pino' => [
-        'text' => 'Das Maskottchen aus acht runden Schichten. Für alles, was Pino zeigt, zuerst das Original anschauen.',
-        'ordner' => 'Pino-Produktion/Assets/Charaktere/Pino',
-        'quellen' => [
-            'Pino-Original',
-            'Pino-Konzepte/Pino-Figurenansichten.png',
-            'Pino-Konzepte/Pino-Mimik.png',
-            'Pino-Konzepte/Meshy-Referenzen/Pino-T-Pose.png',
-            'Pino-Produktion/Assets/Charaktere/Pino',
-        ],
-    ],
-    'Riko' => [
-        'text' => 'Der Würfel mit Brille.',
-        'ordner' => 'Pino-Produktion/Assets/Charaktere/Riko',
-        'quellen' => [
-            'Pino-Konzepte/Meshy-Referenzen/Riko-T-Pose.png',
-            'Pino-Produktion/Assets/Charaktere/Riko',
-        ],
-    ],
-];
+/** Charaktere stehen in Pino-Produktion/Assets/Charaktere/katalog.json (siehe lib/katalog.php). */
 
 /**
  * Weitere Galerien im Bereich „Pino und Serie“.
@@ -104,19 +65,6 @@ function dateien_aus(array $quellen, bool $flach = false, string $weglassen = ''
     return array_values($ergebnis);
 }
 
-/** Teilt Dateien in Bilder (Galerie) und andere (Liste). SVGs mit gleichnamigem PNG nicht doppelt zeigen. */
-function dateien_aufteilen(array $dateien): array
-{
-    $pfade = array_column($dateien, 'pfad');
-    $dateien = array_values(array_filter($dateien, static function ($d) use ($pfade) {
-        return !(str_ends_with($d['pfad'], '.svg') && in_array(substr($d['pfad'], 0, -4) . '.png', $pfade, true));
-    }));
-    return [
-        'bilder' => array_values(array_filter($dateien, static fn ($d) => $d['bild'])),
-        'andere' => array_values(array_filter($dateien, static fn ($d) => !$d['bild'])),
-    ];
-}
-
 function seite_uebersicht(): void
 {
     $db = db();
@@ -173,18 +121,12 @@ function seite_marke(): void
 
 function seite_pino(): void
 {
-    $charaktere = [];
-    foreach (CHARAKTERE as $name => $c) {
-        $dateien = dateien_aus($c['quellen']);
-        if ($dateien) {
-            $charaktere[] = ['name' => $name, 'text' => $c['text'], 'ordner' => $c['ordner']] + dateien_aufteilen($dateien);
-        }
-    }
+    $charaktere = charaktere_laden();
     $abschnitte = [];
     foreach (PINO_ABSCHNITTE as $a) {
         $dateien = dateien_aus($a['quellen'], !empty($a['flach']), $a['weglassen'] ?? '');
         if ($dateien) {
-            $abschnitte[] = ['titel' => $a['titel'], 'ordner' => $a['ordner'], 'text' => $a['text']] + dateien_aufteilen($dateien);
+            $abschnitte[] = ['titel' => $a['titel'], 'ordner' => $a['ordner'], 'text' => $a['text'], 'karten' => karten($dateien)];
         }
     }
     $folgen = [];

@@ -21,17 +21,35 @@
 
 <section class="abschnitt" id="charaktere">
   <h2 class="titel-2">Charaktere</h2>
+  <p class="gedaempft">Ampel an jeder Datei: <span class="ampel-legende ampel-legende--gruen">Grün</span> besonders gut, <span class="ampel-legende ampel-legende--gelb">Gelb</span> weiterverfolgen, <span class="ampel-legende ampel-legende--rot">Rot</span> ignorieren. Grün steht vorne, Rot ausgegraut hinten. Nochmal klicken hebt die Bewertung auf.</p>
   <nav class="sprungliste sprungliste--klein" aria-label="Charaktere">
     <?php foreach ($charaktere as $c): ?><a href="#figur-<?= e(strtolower($c['name'])) ?>"><?= e($c['name']) ?></a><?php endforeach; ?>
   </nav>
-  <?php foreach ($charaktere as $c): ?>
-    <div class="karte figur" id="figur-<?= e(strtolower($c['name'])) ?>">
+  <?php foreach ($charaktere as $c): $fid = 'figur-' . strtolower($c['name']); ?>
+    <div class="karte figur" id="<?= e($fid) ?>">
       <div class="abschnitt__kopf">
-        <h3 class="titel-3"><?= e($c['name']) ?></h3>
-        <a href="/dateien?pfad=<?= e(rawurlencode($c['ordner'])) ?>">Ordner öffnen</a>
+        <h3 class="titel-2"><?= e($c['name']) ?></h3>
+        <?php if ($c['ordner'] !== ''): ?><a href="/dateien?pfad=<?= e(rawurlencode($c['ordner'])) ?>">Ordner öffnen</a><?php endif; ?>
       </div>
-      <p class="gedaempft"><?= e($c['text']) ?></p>
-      <?php $bilder = $c['bilder']; $andere = $c['andere']; include __DIR__ . '/dateien-galerie.php'; ?>
+      <?php if ($c['text'] !== ''): ?><p class="gedaempft"><?= e($c['text']) ?></p><?php endif; ?>
+      <nav class="sprungliste sprungliste--klein" aria-label="Unterkategorien <?= e($c['name']) ?>">
+        <?php foreach ($c['bereiche'] as $i => $b): ?><a href="#<?= e($fid) ?>-<?= $i ?>"><?= e($b['name']) ?> <span class="chip__zahl"><?= count($b['karten']) ?></span></a><?php endforeach; ?>
+      </nav>
+      <?php if ($c['farben']): ?>
+        <div class="palette" aria-label="<?= e($c['farben_titel']) ?>">
+          <span class="palette__titel"><?= e($c['farben_titel']) ?></span>
+          <?php foreach ($c['farben'] as $f): ?>
+            <button type="button" class="palette__farbe" data-farbe="<?= e($f['code']) ?>" data-kopieren="<?= e($f['code']) ?>" title="<?= e($f['wofuer'] . ' ' . $f['code'] . ' (klicken zum Kopieren)') ?>"><span class="sr-only"><?= e($f['wofuer'] . ' ' . $f['code']) ?></span></button>
+          <?php endforeach; ?>
+        </div>
+      <?php endif; ?>
+      <?php foreach ($c['bereiche'] as $i => $b): ?>
+        <div class="unterkategorie" id="<?= e($fid) ?>-<?= $i ?>">
+          <h4 class="titel-3"><?= e($b['name']) ?></h4>
+          <?php if ($b['text'] !== ''): ?><p class="gedaempft"><?= e($b['text']) ?></p><?php endif; ?>
+          <?php $karten = $b['karten']; $zurueck = '/pino#' . $fid . '-' . $i; include __DIR__ . '/dateien-karten.php'; ?>
+        </div>
+      <?php endforeach; ?>
     </div>
   <?php endforeach; ?>
 </section>
@@ -60,6 +78,6 @@
     <?php if (class_exists('ZipArchive')): ?><a href="/zip?pfad=<?= e(rawurlencode($a['ordner'])) ?>">Als ZIP</a><?php endif; ?>
   </div>
   <p class="gedaempft"><?= e($a['text']) ?></p>
-  <?php $bilder = $a['bilder']; $andere = $a['andere']; include __DIR__ . '/dateien-galerie.php'; ?>
+  <?php $karten = $a['karten']; $zurueck = '/pino#abschnitt-' . $i; include __DIR__ . '/dateien-karten.php'; ?>
 </section>
 <?php endforeach; ?>
