@@ -428,3 +428,20 @@ tr.ueberfaellig td:first-child { box-shadow: inset 4px 0 0 var(--warning); }
 .entfernt { font-size: 14px; }
 .entfernt > summary { cursor: pointer; color: var(--ink-muted); font-weight: 650; }
 .entfernt__liste { margin: var(--space-2) 0 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-1, 4px); }
+
+/* Bildansicht (Lichtbox) */
+.lichtbox-offen, .lichtbox-offen body { overflow: hidden; }
+.lichtbox { position: fixed; inset: 0; z-index: 100; display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; background: rgba(23,18,16,.88); padding: var(--space-5) var(--space-3); }
+.lichtbox[hidden] { display: none; }
+.lichtbox__bild { grid-column: 2; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); height: 100%; min-height: 0; }
+.lichtbox__bild img { max-width: 100%; max-height: calc(100vh - 120px); object-fit: contain; border-radius: var(--radius-md); background: #fff; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+.lichtbox figcaption { color: #fbf6ef; font-size: 15px; display: flex; gap: var(--space-3); align-items: baseline; flex-wrap: wrap; justify-content: center; }
+.lichtbox__zaehler { opacity: .7; font-size: 13px; }
+.lichtbox__original { color: #f7dfd2; font-size: 13px; }
+.lichtbox__zu, .lichtbox__pfeil { background: rgba(251,246,239,.12); color: #fbf6ef; border: 0; border-radius: 50%; width: 48px; height: 48px; font-size: 30px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+.lichtbox__zu:hover, .lichtbox__pfeil:hover { background: rgba(251,246,239,.25); }
+.lichtbox__zu { position: absolute; top: var(--space-4); right: var(--space-4); }
+.lichtbox__pfeil--zurueck { grid-column: 1; justify-self: center; }
+.lichtbox__pfeil--vor { grid-column: 3; justify-self: center; }
+.lichtbox__pfeil[hidden] { visibility: hidden; display: grid; }
+@media (max-width: 640px) { .lichtbox { grid-template-columns: 40px 1fr 40px; padding: var(--space-4) 4px; } .lichtbox__pfeil { width: 36px; height: 36px; font-size: 24px; } }

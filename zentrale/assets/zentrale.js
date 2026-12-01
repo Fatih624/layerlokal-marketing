@@ -52,7 +52,89 @@
 
     document.querySelectorAll('[data-zeichnen]').forEach(zeichenflaeche);
     karten();
+    lichtbox();
   });
+
+  // Bildansicht: Klick auf ein Bild öffnet es groß über der Seite. Esc, × oder Klick daneben schließt,
+  // Pfeiltasten blättern innerhalb derselben Galerie. Strg/Cmd-Klick öffnet weiterhin in neuem Tab.
+  function lichtbox() {
+    const GRUPPE = '[data-karten], .galerie, .moodboard, .storyboard, .referenzen';
+    const istBildLink = (a) => a && a.querySelector(':scope > img') && !/\.pdf(\?|$)/i.test(a.getAttribute('href') || '');
+    let box = null, bild = null, text = null, zaehler = null, original = null, liste = [], index = 0, ausloeser = null, scrollPos = 0;
+
+    const bauen = () => {
+      box = document.createElement('div');
+      box.className = 'lichtbox';
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-modal', 'true');
+      box.setAttribute('aria-label', 'Bildansicht');
+      box.hidden = true;
+      box.innerHTML = '<button type="button" class="lichtbox__zu" aria-label="Schließen (Esc)">×</button>'
+        + '<button type="button" class="lichtbox__pfeil lichtbox__pfeil--zurueck" aria-label="Vorheriges Bild">‹</button>'
+        + '<figure class="lichtbox__bild"><img alt=""><figcaption><span class="lichtbox__text"></span> '
+        + '<span class="lichtbox__zaehler"></span> <a class="lichtbox__original" target="_blank" rel="noopener">Original öffnen</a></figcaption></figure>'
+        + '<button type="button" class="lichtbox__pfeil lichtbox__pfeil--vor" aria-label="Nächstes Bild">›</button>';
+      document.body.appendChild(box);
+      bild = box.querySelector('img');
+      text = box.querySelector('.lichtbox__text');
+      zaehler = box.querySelector('.lichtbox__zaehler');
+      original = box.querySelector('.lichtbox__original');
+      box.querySelector('.lichtbox__zu').addEventListener('click', schliessen);
+      box.querySelector('.lichtbox__pfeil--zurueck').addEventListener('click', () => zeigen(index - 1));
+      box.querySelector('.lichtbox__pfeil--vor').addEventListener('click', () => zeigen(index + 1));
+      box.addEventListener('click', (e) => { if (e.target === box || e.target.classList.contains('lichtbox__bild')) schliessen(); });
+    };
+    const zeigen = (i) => {
+      if (!liste.length) return;
+      index = (i + liste.length) % liste.length;
+      const a = liste[index];
+      const vorschau = a.querySelector('img');
+      bild.src = a.href;
+      bild.alt = vorschau?.alt || '';
+      text.textContent = vorschau?.alt || '';
+      zaehler.textContent = liste.length > 1 ? `${index + 1} / ${liste.length}` : '';
+      original.href = a.href;
+      box.querySelectorAll('.lichtbox__pfeil').forEach((p) => { p.hidden = liste.length < 2; });
+    };
+    const oeffnen = (a) => {
+      if (!box) bauen();
+      ausloeser = a;
+      scrollPos = window.scrollY;
+      const gruppe = a.closest(GRUPPE) || document;
+      liste = [...gruppe.querySelectorAll('a')].filter((x) => istBildLink(x) && !x.closest('[hidden]'));
+      box.hidden = false;
+      document.documentElement.classList.add('lichtbox-offen');
+      zeigen(Math.max(0, liste.indexOf(a)));
+      box.querySelector('.lichtbox__zu').focus({ preventScroll: true });
+    };
+    function schliessen() {
+      if (!box || box.hidden) return;
+      box.hidden = true;
+      bild.removeAttribute('src');
+      document.documentElement.classList.remove('lichtbox-offen');
+      ausloeser?.focus({ preventScroll: true });
+      window.scrollTo(0, scrollPos);
+    }
+    document.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest('a');
+      if (!istBildLink(a) || a.closest('.lichtbox')) return;
+      e.preventDefault();
+      oeffnen(a);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!box || box.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); schliessen(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); zeigen(index + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); zeigen(index - 1); }
+      else if (e.key === 'Tab') {
+        const fokus = [...box.querySelectorAll('button:not([hidden]), a[href]')];
+        const erst = fokus[0], letzt = fokus[fokus.length - 1];
+        if (e.shiftKey && document.activeElement === erst) { e.preventDefault(); letzt.focus(); }
+        else if (!e.shiftKey && document.activeElement === letzt) { e.preventDefault(); erst.focus(); }
+      }
+    });
+  }
 
   // Dateikarten: Typ-Filter, „Rote ausblenden“, Ampel per Klick (ohne Neuladen; nochmal klicken = aufheben).
   function karten() {
