@@ -7,6 +7,7 @@ $navigation = [
     'videos' => ['/videos', 'Erklärvideos'],
     'moodboard' => ['/moodboard', 'Moodboard'],
     'social' => ['/social', 'Social Media'],
+    'webseite' => ['/webseite', 'Webseite & Traffic'],
     'ausgaben' => ['/ausgaben', 'Ausgaben'],
     'dateien' => ['/dateien', 'Alle Dateien'],
 ];

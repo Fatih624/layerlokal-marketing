@@ -11,6 +11,7 @@ require __DIR__ . '/lib/anmeldung.php';
 require __DIR__ . '/lib/sammlungen.php';
 require __DIR__ . '/lib/dateien.php';
 require __DIR__ . '/lib/seiten.php';
+require __DIR__ . '/lib/webstatistik.php';
 
 sicherheits_header();
 sitzung_starten();
@@ -87,6 +88,8 @@ match ($pfad) {
     '/videos' => seite_videos(),
     '/moodboard' => seite_moodboard(),
     '/social' => seite_social(),
+    '/webseite' => seite_webseite(),
+    '/webseite.csv' => seite_webseite_csv(),
     '/ausgaben' => seite_ausgaben(),
     '/ausgaben.csv' => seite_ausgaben_csv(),
     '/dateien' => seite_dateien(),
