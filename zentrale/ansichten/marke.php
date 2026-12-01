@@ -98,7 +98,7 @@ if (!function_exists('logo_listeneintrag')) {
 <?php foreach ([['Wellenmuster', $muster], ['Kategorie-Illustrationen', $kategorien], ['Icons', $icons]] as [$ueberschrift, $liste]): if (!$liste) { continue; } ?>
 <section class="abschnitt">
   <h2 class="titel-2"><?= e($ueberschrift) ?></h2>
-  <div class="galerie galerie--klein">
+  <div class="galerie galerie--klein<?= $ueberschrift === 'Icons' ? ' galerie--icons' : '' ?>">
     <?php foreach ($liste as $d): ?>
       <figure><a href="<?= e(datei_url($d['pfad'], true)) ?>" title="<?= e($d['name']) ?> herunterladen"><img src="<?= e(datei_url($d['pfad'])) ?>" alt="" loading="lazy"></a>
         <figcaption><?= e(pathinfo($d['name'], PATHINFO_FILENAME)) ?></figcaption></figure>

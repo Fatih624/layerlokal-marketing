@@ -210,6 +210,8 @@ a.kachel:hover { border-color: var(--line-strong); }
 .galerie figure { display: flex; flex-direction: column; gap: var(--space-2); }
 .galerie img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-2); }
 .galerie--klein img { aspect-ratio: 1; padding: var(--space-3); }
+/* Icons sind schwarze Linien (currentColor): im dunklen Design auf hellem Grund zeigen. */
+[data-theme="dunkel"] .galerie--icons img { background: #fbf6ef; }
 .galerie figcaption { font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
 .dateiliste { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
 .sprungliste, .filter { display: flex; flex-wrap: wrap; gap: var(--space-2); }
