@@ -17,6 +17,19 @@ $farben = [
     ['Salbei', '#3f6b4a', 'nur „verfügbar/erledigt“'], ['Senf', '#8a5a00', 'Warnung'],
     ['Schicht 1', '#f3d2c1', 'Schichtmotiv'], ['Schicht 2', '#e8b49a', 'Schichtmotiv'],
 ];
+/** Listeneintrag mit kleiner Vorschau beim Darüberfahren (für SVG und PDF dieselbe SVG-Vorlage). */
+if (!function_exists('logo_listeneintrag')) {
+    function logo_listeneintrag(array $d): string
+    {
+        $basis = pathinfo($d['name'], PATHINFO_FILENAME);
+        $svg = 'Marke/logo-paket/vektor/svg/' . $basis . '.svg';
+        $grund = str_contains($basis, 'negativ') ? 'dunkel' : (str_contains($basis, 'weiss') ? 'terrakotta' : 'hell');
+        $vorschau = repo_datei($svg) !== null
+            ? '<span class="logo-pop logo-pop--' . $grund . '" aria-hidden="true"><img src="' . e(datei_url($svg)) . '" alt="" loading="lazy"></span>'
+            : '';
+        return '<li><a href="' . e(datei_url($d['pfad'], true)) . '">' . e($d['name']) . '</a>' . $vorschau . '</li>';
+    }
+}
 ?>
 <header class="kopf">
   <h1 class="titel-1">Marke und Logos</h1>
@@ -52,11 +65,11 @@ $farben = [
 <div class="zwei-spalten">
   <section class="karte">
     <h2 class="titel-3">Vektor (SVG)</h2>
-    <ul class="dateiliste"><?php foreach ($svgs as $d): ?><li><a href="<?= e(datei_url($d['pfad'], true)) ?>"><?= e($d['name']) ?></a></li><?php endforeach; ?></ul>
+    <ul class="dateiliste logo-liste"><?php foreach ($svgs as $d) { echo logo_listeneintrag($d); } ?></ul>
   </section>
   <section class="karte">
     <h2 class="titel-3">Druck (PDF)</h2>
-    <ul class="dateiliste"><?php foreach ($pdfs as $d): ?><li><a href="<?= e(datei_url($d['pfad'], true)) ?>"><?= e($d['name']) ?></a></li><?php endforeach; ?></ul>
+    <ul class="dateiliste logo-liste"><?php foreach ($pdfs as $d) { echo logo_listeneintrag($d); } ?></ul>
   </section>
 </div>
 
