@@ -1,0 +1,343 @@
+<?php
+/**
+ * Bearbeitbare Bereiche (Ausgaben, Kanäle, Beiträge, Videos, Moodboard).
+ * Jede Sammlung beschreibt ihre Felder einmal; Formular, Prüfung, Speichern
+ * und Löschen laufen für alle gleich.
+ */
+declare(strict_types=1);
+
+const BILD_TYPEN = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp', 'image/avif' => 'avif'];
+const BELEG_TYPEN = BILD_TYPEN + ['application/pdf' => 'pdf'];
+
+const MOODBOARD_BEREICHE = [
+    'figuren' => 'Figuren',
+    'orte' => 'Orte',
+    'licht' => 'Licht und Farbe',
+    'bewegung' => 'Bewegung',
+    'marketing' => 'Marketing',
+];
+
+function sammlungen(): array
+{
+    $kanaele = array_column(db()->query('SELECT name FROM kanaele ORDER BY reihenfolge, name')->fetchAll(), 'name');
+    return [
+        'ausgaben' => [
+            'tabelle' => 'ausgaben', 'einzahl' => 'Ausgabe', 'zurueck' => '/ausgaben', 'sortierung' => 'datum DESC, id DESC',
+            'felder' => [
+                'datum' => ['label' => 'Datum', 'typ' => 'datum', 'pflicht' => true, 'standard' => heute()],
+                'beschreibung' => ['label' => 'Wofür', 'typ' => 'text', 'pflicht' => true, 'hilfe' => 'Zum Beispiel „500 Flyer A6“ oder „Instagram-Anzeige Darmstadt“.'],
+                'betrag_cent' => ['label' => 'Betrag in Euro', 'typ' => 'geld', 'pflicht' => true],
+                'kategorie' => ['label' => 'Kategorie', 'typ' => 'auswahl', 'pflicht' => true, 'optionen' => [
+                    'Werbung und Anzeigen', 'Druck und Flyer', 'Software und Abos', 'Domain und Hosting',
+                    'Video und Animation', 'Material und Muster', 'Sonstiges',
+                ]],
+                'kanal' => ['label' => 'Kanal', 'typ' => 'auswahl', 'optionen' => ['', ...$kanaele, 'Flyer und Aushang', 'Website']],
+                'beleg' => ['label' => 'Beleg', 'typ' => 'datei', 'typen' => BELEG_TYPEN, 'hilfe' => 'PDF oder Foto der Rechnung, höchstens 20 MB.'],
+                'notiz' => ['label' => 'Notiz', 'typ' => 'langtext'],
+            ],
+        ],
+        'beitraege' => [
+            'tabelle' => 'beitraege', 'einzahl' => 'Beitrag', 'zurueck' => '/social', 'sortierung' => 'datum ASC, id ASC',
+            'felder' => [
+                'datum' => ['label' => 'Geplant für', 'typ' => 'datum', 'pflicht' => true, 'standard' => heute()],
+                'kanal' => ['label' => 'Kanal', 'typ' => 'auswahl', 'pflicht' => true, 'optionen' => [...$kanaele, 'Alle Kanäle']],
+                'thema' => ['label' => 'Thema', 'typ' => 'text', 'pflicht' => true],
+                'format' => ['label' => 'Format', 'typ' => 'auswahl', 'optionen' => ['', 'Bild', 'Karussell', 'Reel oder Short', 'Video', 'Story', 'Text']],
+                'status' => ['label' => 'Stand', 'typ' => 'auswahl', 'pflicht' => true, 'optionen' => ['Idee', 'In Arbeit', 'Geplant', 'Veröffentlicht']],
+                'link' => ['label' => 'Link zum Beitrag', 'typ' => 'url'],
+                'notiz' => ['label' => 'Notiz', 'typ' => 'langtext'],
+            ],
+        ],
+        'kanaele' => [
+            'tabelle' => 'kanaele', 'einzahl' => 'Kanal', 'zurueck' => '/social', 'sortierung' => 'reihenfolge, name',
+            'felder' => [
+                'name' => ['label' => 'Name', 'typ' => 'text', 'pflicht' => true],
+                'link' => ['label' => 'Link zum Profil', 'typ' => 'url'],
+                'stand' => ['label' => 'Stand', 'typ' => 'langtext'],
+                'naechster_schritt' => ['label' => 'Nächster Schritt', 'typ' => 'langtext'],
+                'reihenfolge' => ['label' => 'Reihenfolge', 'typ' => 'zahl', 'standard' => '10'],
+            ],
+        ],
+        'videos' => [
+            'tabelle' => 'videos', 'einzahl' => 'Video', 'zurueck' => '/videos', 'sortierung' => 'id DESC',
+            'felder' => [
+                'titel' => ['label' => 'Titel', 'typ' => 'text', 'pflicht' => true],
+                'link' => ['label' => 'Link', 'typ' => 'url', 'hilfe' => 'YouTube-Links werden direkt in der Zentrale abgespielt.'],
+                'plattform' => ['label' => 'Plattform', 'typ' => 'auswahl', 'optionen' => ['', 'YouTube', 'Instagram', 'Facebook', 'LinkedIn', 'Website', 'Sonstiges']],
+                'status' => ['label' => 'Stand', 'typ' => 'auswahl', 'pflicht' => true, 'optionen' => ['Idee', 'Drehbuch', 'In Produktion', 'Fertig', 'Veröffentlicht']],
+                'notiz' => ['label' => 'Notiz', 'typ' => 'langtext'],
+            ],
+        ],
+        'moodboard' => [
+            'tabelle' => 'moodboard', 'einzahl' => 'Inspiration', 'zurueck' => '/moodboard', 'sortierung' => 'id DESC',
+            'felder' => [
+                'bild' => ['label' => 'Bild', 'typ' => 'datei', 'typen' => BILD_TYPEN, 'hilfe' => 'JPG, PNG, WebP oder GIF, höchstens 20 MB. Tipp: Bild im Browser speichern und hier hochladen.'],
+                'titel' => ['label' => 'Titel', 'typ' => 'text'],
+                'bereich' => ['label' => 'Bereich', 'typ' => 'auswahl', 'pflicht' => true, 'optionen' => MOODBOARD_BEREICHE],
+                'quelle' => ['label' => 'Quelle (Link)', 'typ' => 'url'],
+                'notiz' => ['label' => 'Was gefällt dir daran?', 'typ' => 'langtext'],
+            ],
+        ],
+    ];
+}
+
+function sammlung(string $name): array
+{
+    $alle = sammlungen();
+    if (!isset($alle[$name])) {
+        fehlerseite(404, 'Diesen Bereich gibt es nicht.');
+    }
+    return $alle[$name] + ['name' => $name];
+}
+
+/** Optionen als Wert => Anzeige (Listen werden zu Wert = Anzeige). */
+function optionen(array $feld): array
+{
+    $o = $feld['optionen'] ?? [];
+    return array_is_list($o) ? array_combine($o, $o) : $o;
+}
+
+function eintrag_laden(array $s, int $id): array
+{
+    $abfrage = db()->prepare('SELECT * FROM ' . $s['tabelle'] . ' WHERE id = ?');
+    $abfrage->execute([$id]);
+    $zeile = $abfrage->fetch();
+    if (!$zeile) {
+        fehlerseite(404, 'Den Eintrag gibt es nicht mehr.');
+    }
+    return $zeile;
+}
+
+function eintraege(string $name, string $bedingung = '', array $werte = []): array
+{
+    $s = sammlung($name);
+    $abfrage = db()->prepare('SELECT * FROM ' . $s['tabelle'] . ($bedingung ? ' WHERE ' . $bedingung : '') . ' ORDER BY ' . $s['sortierung']);
+    $abfrage->execute($werte);
+    return $abfrage->fetchAll();
+}
+
+function seite_formular(string $name, ?int $id): void
+{
+    $s = sammlung($name);
+    $eintrag = $id !== null ? eintrag_laden($s, $id) : [];
+    $werte = [];
+    foreach ($s['felder'] as $feld => $def) {
+        $werte[$feld] = (string) ($eintrag[$feld] ?? ($def['standard'] ?? ''));
+        if ($def['typ'] === 'geld' && isset($eintrag[$feld])) {
+            $werte[$feld] = number_format(((int) $eintrag[$feld]) / 100, 2, ',', '');
+        }
+    }
+    // Vorbelegung über Adresse, z. B. /eintrag/beitraege/neu?kanal=Instagram
+    if ($id === null) {
+        foreach ($s['felder'] as $feld => $def) {
+            if (get($feld) !== '' && $def['typ'] !== 'datei') {
+                $werte[$feld] = get($feld);
+            }
+        }
+    }
+    $fehler = [];
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        csrf_pruefen();
+        $speichern = [];
+        foreach ($s['felder'] as $feld => $def) {
+            if ($def['typ'] === 'datei') {
+                continue;
+            }
+            $wert = post($feld);
+            $werte[$feld] = $wert;
+            if (!empty($def['pflicht']) && $wert === '') {
+                $fehler[$feld] = 'Bitte ausfüllen.';
+                continue;
+            }
+            switch ($def['typ']) {
+                case 'geld':
+                    $cent = betrag_in_cent($wert);
+                    if ($cent === null) {
+                        $fehler[$feld] = 'Bitte einen Betrag wie 12,50 eintragen.';
+                    }
+                    $wert = $cent;
+                    break;
+                case 'datum':
+                    if ($wert !== '' && !DateTimeImmutable::createFromFormat('!Y-m-d', $wert)) {
+                        $fehler[$feld] = 'Bitte ein gültiges Datum wählen.';
+                    }
+                    break;
+                case 'url':
+                    if (!sichere_url($wert)) {
+                        $fehler[$feld] = 'Bitte einen vollständigen Link mit https:// eintragen.';
+                    }
+                    break;
+                case 'auswahl':
+                    if (!array_key_exists($wert, optionen($def)) && !($wert === '' && empty($def['pflicht']))) {
+                        // Alte Werte (z. B. umbenannter Kanal) dürfen bleiben.
+                        if (($eintrag[$feld] ?? null) !== $wert) {
+                            $fehler[$feld] = 'Bitte aus der Liste wählen.';
+                        }
+                    }
+                    break;
+                case 'zahl':
+                    $wert = (int) $wert;
+                    break;
+            }
+            $speichern[$feld] = $wert;
+        }
+
+        $alteDateien = [];
+        foreach ($s['felder'] as $feld => $def) {
+            if ($def['typ'] !== 'datei') {
+                continue;
+            }
+            if (post($feld . '_entfernen') === '1' && !empty($eintrag[$feld])) {
+                $speichern[$feld] = '';
+                $alteDateien[] = $eintrag[$feld];
+            }
+            $datei = $_FILES[$feld] ?? null;
+            if (is_array($datei) && ($datei['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                $ergebnis = upload_annehmen($datei, $def['typen'], $name);
+                if (str_starts_with($ergebnis, 'FEHLER:')) {
+                    $fehler[$feld] = substr($ergebnis, 7);
+                } else {
+                    $speichern[$feld] = $ergebnis;
+                    if (!empty($eintrag[$feld])) {
+                        $alteDateien[] = $eintrag[$feld];
+                    }
+                }
+            }
+        }
+        if ($name === 'moodboard' && empty($speichern['bild']) && empty($eintrag['bild']) && ($speichern['quelle'] ?? '') === '' && !isset($fehler['bild'])) {
+            $fehler['bild'] = 'Bitte ein Bild hochladen oder einen Link angeben.';
+        }
+
+        if ($fehler) {
+            foreach ($speichern as $feld => $wert) {
+                if (($s['felder'][$feld]['typ'] ?? '') === 'datei' && $wert !== '' && $wert !== ($eintrag[$feld] ?? '')) {
+                    upload_loeschen($wert); // Neu hochgeladene Datei nicht verwaist liegen lassen.
+                }
+            }
+        } else {
+            $speichern['geaendert'] = jetzt();
+            if ($id === null) {
+                $speichern['erstellt'] = $speichern['geaendert'];
+                $spalten = array_keys($speichern);
+                db()->prepare('INSERT INTO ' . $s['tabelle'] . ' (' . implode(', ', $spalten) . ') VALUES ('
+                    . implode(', ', array_fill(0, count($spalten), '?')) . ')')->execute(array_values($speichern));
+            } else {
+                $zuweisung = implode(', ', array_map(static fn ($sp) => $sp . ' = ?', array_keys($speichern)));
+                db()->prepare('UPDATE ' . $s['tabelle'] . ' SET ' . $zuweisung . ' WHERE id = ?')
+                    ->execute([...array_values($speichern), $id]);
+            }
+            foreach ($alteDateien as $alt) {
+                upload_loeschen($alt);
+            }
+            hinweis($s['einzahl'] . ($id === null ? ' hinzugefügt.' : ' gespeichert.'));
+            weiterleiten($s['zurueck']);
+        }
+    }
+
+    ansicht('formular', [
+        'titel' => ($id === null ? 'Neu: ' : 'Bearbeiten: ') . $s['einzahl'],
+        'aktiv' => ltrim($s['zurueck'], '/'),
+        'sammlung' => $s,
+        'id' => $id,
+        'eintrag' => $eintrag,
+        'werte' => $werte,
+        'fehler' => $fehler,
+    ]);
+}
+
+function seite_loeschen(string $name, int $id): void
+{
+    csrf_pruefen();
+    $s = sammlung($name);
+    $eintrag = eintrag_laden($s, $id);
+    db()->prepare('DELETE FROM ' . $s['tabelle'] . ' WHERE id = ?')->execute([$id]);
+    foreach ($s['felder'] as $feld => $def) {
+        if ($def['typ'] === 'datei' && !empty($eintrag[$feld])) {
+            upload_loeschen($eintrag[$feld]);
+        }
+    }
+    hinweis($s['einzahl'] . ' gelöscht.');
+    weiterleiten($s['zurueck']);
+}
+
+// ------------------------------------------------------------ Hochgeladene Dateien
+
+/** Prüft und speichert einen Upload; liefert den gespeicherten Namen oder „FEHLER:…“. */
+function upload_annehmen(array $datei, array $typen, string $sammlung): string
+{
+    $fehlercode = (int) ($datei['error'] ?? UPLOAD_ERR_NO_FILE);
+    if ($fehlercode === UPLOAD_ERR_INI_SIZE || $fehlercode === UPLOAD_ERR_FORM_SIZE) {
+        return 'FEHLER:Die Datei ist größer, als der Webspace erlaubt (' . ini_get('upload_max_filesize') . ').';
+    }
+    if ($fehlercode !== UPLOAD_ERR_OK || !is_uploaded_file((string) $datei['tmp_name'])) {
+        return 'FEHLER:Die Datei konnte nicht hochgeladen werden.';
+    }
+    if ((int) $datei['size'] > MAX_UPLOAD_BYTES) {
+        return 'FEHLER:Die Datei ist größer als 20 MB.';
+    }
+    $mime = (string) (new finfo(FILEINFO_MIME_TYPE))->file((string) $datei['tmp_name']);
+    if (!isset($typen[$mime])) {
+        return 'FEHLER:Dieses Dateiformat wird nicht angenommen.';
+    }
+    $ordner = privat_pfad() . '/uploads/' . $sammlung;
+    if (!is_dir($ordner)) {
+        mkdir($ordner, 0700, true);
+    }
+    $name = $sammlung . '/' . date('Ymd') . '-' . bin2hex(random_bytes(8)) . '.' . $typen[$mime];
+    if (!move_uploaded_file((string) $datei['tmp_name'], privat_pfad() . '/uploads/' . $name)) {
+        return 'FEHLER:Die Datei konnte nicht gespeichert werden.';
+    }
+    return $name;
+}
+
+function upload_pfad(string $name): ?string
+{
+    if (!preg_match('#^[a-z]+/[0-9]{8}-[0-9a-f]{16}\.[a-z]{3,4}$#', $name)) {
+        return null;
+    }
+    $pfad = privat_pfad() . '/uploads/' . $name;
+    return is_file($pfad) ? $pfad : null;
+}
+
+function upload_loeschen(string $name): void
+{
+    $pfad = upload_pfad($name);
+    if ($pfad !== null) {
+        @unlink($pfad);
+    }
+}
+
+function seite_upload_zeigen(string $name, int $id, string $feld): void
+{
+    $s = sammlung($name);
+    if (($s['felder'][$feld]['typ'] ?? '') !== 'datei') {
+        fehlerseite(404, 'Diese Datei gibt es nicht.');
+    }
+    $eintrag = eintrag_laden($s, $id);
+    $pfad = upload_pfad((string) ($eintrag[$feld] ?? ''));
+    if ($pfad === null) {
+        fehlerseite(404, 'Diese Datei gibt es nicht mehr.');
+    }
+    datei_senden($pfad, get('download') === '1');
+}
+
+// ------------------------------------------------------------ Bausteine für Ansichten
+
+/** Löschen in zwei Schritten, ohne Browser-Dialog. */
+function loesch_knopf(string $sammlung, int $id, string $was = 'Eintrag'): string
+{
+    return '<details class="loeschen"><summary>Löschen</summary>'
+        . '<form method="post" action="/eintrag/' . e($sammlung) . '/' . $id . '/loeschen">' . csrf_feld()
+        . '<button class="knopf knopf--gefahr knopf--klein" type="submit">' . e($was) . ' wirklich löschen</button></form></details>';
+}
+
+function status_abzeichen(string $status): string
+{
+    $art = match ($status) {
+        'Veröffentlicht', 'Fertig' => 'gut',
+        'Geplant', 'In Produktion', 'In Arbeit', 'Drehbuch' => 'warnung',
+        default => '',
+    };
+    return '<span class="abzeichen' . ($art ? ' abzeichen--' . $art : '') . '">' . e($status) . '</span>';
+}

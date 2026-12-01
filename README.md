@@ -1,5 +1,7 @@
 # LayerLokal Marketing
 
+**Marketing-Zentrale:** [marketing.layerlokal.de](https://marketing.layerlokal.de) (mit Passwort). Logos, Pino, Videos, Moodboard, Social Media und Ausgaben an einem Ort. Aufbau und Einrichtung: [zentrale/README.md](zentrale/README.md). Logos und Farben liegen in [Marke](Marke).
+
 ## Social Media
 
 [Profile, Checkliste zum Start und erster Beitrag](Social-Media/README.md)

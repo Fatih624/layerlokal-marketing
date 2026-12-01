@@ -1,0 +1,31 @@
+# LayerLokal Marketing-Zentrale (marketing.layerlokal.de)
+# Jede Adresse läuft über zentrale/index.php. So sind Repo-Dateien nur nach
+# der Anmeldung erreichbar. Öffentlich sind nur Schrift, Stil und Logo der
+# Anmeldeseite in zentrale/assets/.
+
+Options -Indexes
+DirectoryIndex zentrale/index.php
+
+<IfModule mod_headers.c>
+    Header always set X-Robots-Tag "noindex, nofollow"
+    Header always set Strict-Transport-Security "max-age=31536000"
+</IfModule>
+
+RewriteEngine On
+
+# Immer HTTPS
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+# Öffentliche Dateien der Anmeldeseite direkt ausliefern
+RewriteCond %{REQUEST_URI} ^/zentrale/assets/[A-Za-z0-9._-]+$
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [L]
+
+# robots.txt: nichts indexieren
+RewriteRule ^robots\.txt$ zentrale/assets/robots.txt [L]
+
+# Alles andere (auch .git, README, Bilder) über die Anmeldung
+RewriteCond %{REQUEST_URI} !^/zentrale/index\.php$
+RewriteRule ^ zentrale/index.php [L,QSA]
