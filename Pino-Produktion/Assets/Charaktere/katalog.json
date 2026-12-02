@@ -10,8 +10,12 @@
     "bereiche": [
       {
         "name": "Ur-Mina",
-        "text": "Die Ur-Mina: das Meshy-Modell und die Referenzbilder, aus denen Meshy es erzeugt hat (Ansichten bewusst ohne Gesicht).",
+        "text": "Die Ur-Mina: Referenzbilder für Meshy (Multi-View, T-Pose) und das Meshy-Modell daraus.",
         "dateien": [
+          ["Pino-Produktion/Assets/Charaktere/Mina/Ur-Mina/2026-12-02_Mina_Ur-Mina_T-Pose-Vorne.png", "Referenz: vorne (Hauptansicht)", "offen"],
+          ["Pino-Produktion/Assets/Charaktere/Mina/Ur-Mina/2026-12-02_Mina_Ur-Mina_T-Pose-Links.png", "Referenz: linke Seite", "offen"],
+          ["Pino-Produktion/Assets/Charaktere/Mina/Ur-Mina/2026-12-02_Mina_Ur-Mina_T-Pose-Hinten.png", "Referenz: Rückseite", "offen"],
+          ["Pino-Produktion/Assets/Charaktere/Mina/Ur-Mina/2026-12-02_Mina_Ur-Mina_T-Pose-Rechts.png", "Referenz: rechte Seite", "offen"],
           ["Pino-Produktion/Assets/Modelle/Meshy-Originale/Mina/Mina-Meshy-Original.glb", "Ur-Mina: Meshy-Modell (Original, hochauflösend)", "offen"],
           ["Pino-Konzepte/Meshy-Referenzen/Mina-T-Pose.png", "T-Pose mit Gesicht", "offen"],
           ["Pino-Produktion/Assets/Charaktere/Mina/Meshy/01-Vorne.png", "Ohne Gesicht: vorne", "offen"],
