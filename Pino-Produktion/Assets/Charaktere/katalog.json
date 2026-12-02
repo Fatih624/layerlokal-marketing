@@ -87,6 +87,16 @@
     "ordner": "Pino-Produktion/Assets/Charaktere/Pino",
     "bereiche": [
       {
+        "name": "Ur-Pino",
+        "text": "Der Ur-Pino: Referenzbilder für Meshy (Multi-View, T-Pose) und das Meshy-Modell daraus. Maßstab für alle 3D-Bilder.",
+        "dateien": [
+          ["Pino-Konzepte/Meshy-Referenzen/Pino-T-Pose.png", "T-Pose", "offen"],
+          ["Pino-Produktion/Assets/Charaktere/Pino/Meshy/01-Vorne.png", "Ohne Gesicht: vorne", "offen"],
+          ["Pino-Produktion/Assets/Charaktere/Pino/Meshy/02-Seite.png", "Ohne Gesicht: Seite", "offen"],
+          ["Pino-Produktion/Assets/Charaktere/Pino/Meshy/03-Hinten.png", "Ohne Gesicht: hinten", "offen"]
+        ]
+      },
+      {
         "name": "Original und Gesten",
         "text": "Verbindliche Vektorfigur und Gesten.",
         "ordner": "Pino-Original",
@@ -98,16 +108,6 @@
         "dateien": [
           ["Pino-Konzepte/Pino-Figurenansichten.png", "Ansichten: vorne, Seite, schräg", "offen"],
           ["Pino-Konzepte/Pino-Mimik.png", "Mimik", "offen"]
-        ]
-      },
-      {
-        "name": "Meshy-Vorlagen",
-        "text": "",
-        "dateien": [
-          ["Pino-Konzepte/Meshy-Referenzen/Pino-T-Pose.png", "T-Pose", "offen"],
-          ["Pino-Produktion/Assets/Charaktere/Pino/Meshy/01-Vorne.png", "Ohne Gesicht: vorne", "offen"],
-          ["Pino-Produktion/Assets/Charaktere/Pino/Meshy/02-Seite.png", "Ohne Gesicht: Seite", "offen"],
-          ["Pino-Produktion/Assets/Charaktere/Pino/Meshy/03-Hinten.png", "Ohne Gesicht: hinten", "offen"]
         ]
       },
       {
@@ -125,8 +125,8 @@
     "ordner": "Pino-Produktion/Assets/Charaktere/Riko",
     "bereiche": [
       {
-        "name": "Meshy-Vorlagen",
-        "text": "",
+        "name": "Ur-Riko",
+        "text": "Der Ur-Riko: Referenzbilder für Meshy (Multi-View, T-Pose) und das Meshy-Modell daraus. Maßstab für alle 3D-Bilder.",
         "dateien": [
           ["Pino-Konzepte/Meshy-Referenzen/Riko-T-Pose.png", "T-Pose", "offen"],
           ["Pino-Produktion/Assets/Charaktere/Riko/Meshy/01-Vorne.png", "Ohne Gesicht: vorne", "offen"],
