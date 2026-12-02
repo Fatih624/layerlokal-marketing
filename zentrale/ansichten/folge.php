@@ -125,7 +125,7 @@
   <?php if ($entwuerfe): ?>
     <h3 class="titel-3">Entwürfe aus dem Repo</h3>
     <p class="gedaempft">Storyboards, die Claude oder ihr im Ordner <code><?= e($folge['storyboard_ordner']) ?></code> ablegt, erscheinen hier automatisch. Dazu die bisherigen Storyboards aus den Konzepten.</p>
-    <?php $karten = $entwuerfe; $zurueck = '/folge/' . (int) $folge['nr'] . '#storyboard'; include __DIR__ . '/dateien-karten.php'; ?>
+    <?php $karten = $entwuerfe; $zurueck = '/folge/' . (int) $folge['nr'] . '#storyboard'; $archivAnker = 'folge-' . (int) $folge['nr'] . '-storyboard'; include __DIR__ . '/dateien-karten.php'; ?>
   <?php endif; ?>
 </section>
 
@@ -142,5 +142,5 @@
 <section class="abschnitt" id="unterlagen">
   <h2 class="titel-2">Unterlagen</h2>
   <p class="gedaempft">Projektstart, Drehbuch, Mechanikprüfung und Blender-Dateien.</p>
-  <?php $karten = $unterlagen; $zurueck = '/folge/' . (int) $folge['nr'] . '#unterlagen'; include __DIR__ . '/dateien-karten.php'; ?>
+  <?php $karten = $unterlagen; $zurueck = '/folge/' . (int) $folge['nr'] . '#unterlagen'; $archivAnker = 'folge-' . (int) $folge['nr'] . '-unterlagen'; include __DIR__ . '/dateien-karten.php'; ?>
 </section>

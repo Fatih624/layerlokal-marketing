@@ -21,7 +21,7 @@
 
 <section class="abschnitt" id="charaktere">
   <h2 class="titel-2">Charaktere</h2>
-  <p class="gedaempft">Ampel an jeder Datei: <span class="ampel-legende ampel-legende--gruen">Grün</span> besonders gut, <span class="ampel-legende ampel-legende--gelb">Gelb</span> weiterverfolgen, <span class="ampel-legende ampel-legende--rot">Rot</span> ignorieren. Grün steht vorne, Rot ausgegraut hinten. Nochmal klicken hebt die Bewertung auf.</p>
+  <p class="gedaempft">Ampel an jeder Datei: <span class="ampel-legende ampel-legende--gruen">Grün</span> besonders gut, <span class="ampel-legende ampel-legende--gelb">Gelb</span> weiterverfolgen, <span class="ampel-legende ampel-legende--rot">Rot</span> ignorieren. Grün steht vorne, Rot ausgegraut hinten. Nochmal klicken hebt die Bewertung auf. Was nicht gebraucht wird: über ⋯ → <strong>Archivieren</strong>, es landet im Reiter <a href="/archiv">Archiv</a>.</p>
   <nav class="sprungliste sprungliste--klein" aria-label="Charaktere">
     <?php foreach ($charaktere as $c): ?><a href="#figur-<?= e(strtolower($c['name'])) ?>"><?= e($c['name']) ?></a><?php endforeach; ?>
   </nav>
@@ -51,7 +51,7 @@
             <a href="/eintrag/figurdateien/neu?gruppe=<?= e(rawurlencode($c['name'])) ?>&amp;bereich=<?= e(rawurlencode($b['name'])) ?>">+ Hinzufügen</a>
           </div>
           <?php if ($b['text'] !== ''): ?><p class="gedaempft"><?= e($b['text']) ?></p><?php endif; ?>
-          <?php $karten = $b['karten']; $zurueck = '/pino#' . $fid . '-' . $i; include __DIR__ . '/dateien-karten.php'; ?>
+          <?php $karten = $b['karten']; $zurueck = '/pino#' . $fid . '-' . $i; $archivAnker = $fid . '-' . $i; include __DIR__ . '/dateien-karten.php'; ?>
         </div>
       <?php endforeach; ?>
     </div>
@@ -84,6 +84,6 @@
   </div>
   <p class="gedaempft"><?= e($a['text']) ?></p>
   <?php if (!$a['karten']): ?><p class="leer">Noch nichts hier.</p><?php endif; ?>
-  <?php $karten = $a['karten']; $zurueck = '/pino#' . $a['anker']; include __DIR__ . '/dateien-karten.php'; ?>
+  <?php $karten = $a['karten']; $zurueck = '/pino#' . $a['anker']; $archivAnker = $a['anker']; include __DIR__ . '/dateien-karten.php'; ?>
 </section>
 <?php endforeach; ?>

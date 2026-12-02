@@ -15,7 +15,6 @@ const AMPEL = [
     'gelb' => ['Gelb', 'Brauchbar, weiterverfolgen', 1],
     'offen' => ['Offen', 'Noch nicht bewertet', 2],
     'rot' => ['Rot', 'Ignorieren', 3],
-    'weg' => ['Ausgeblendet', 'Aus der Zentrale entfernt', 4],
 ];
 
 /** Namen aller Charaktere aus katalog.json. */
@@ -97,6 +96,16 @@ function ampel_gespeichert(): array
     return $alle;
 }
 
+/** Archivierte Dateien: Schlüssel (Repo-Pfad oder upload:<id>) => Datum. */
+function archiv_gespeichert(): array
+{
+    static $alle = null;
+    if ($alle === null) {
+        $alle = array_column(db()->query('SELECT pfad, archiviert FROM archiv')->fetchAll(), 'archiviert', 'pfad');
+    }
+    return $alle;
+}
+
 /**
  * Macht aus Dateien (wie von dateien_aus) Karten mit Typ, Titel und Ampel, sortiert Grün → Gelb → Offen → Rot.
  * $vorgaben[pfad] = ['titel' => …, 'ampel' => …] aus dem Katalog.
@@ -104,6 +113,7 @@ function ampel_gespeichert(): array
 function karten(array $dateien, array $vorgaben = []): array
 {
     $gespeichert = ampel_gespeichert();
+    $archiv = archiv_gespeichert();
     $karten = [];
     foreach (array_values($dateien) as $i => $d) {
         $v = $vorgaben[$d['pfad']] ?? [];
@@ -116,6 +126,7 @@ function karten(array $dateien, array $vorgaben = []): array
             'laden' => $d['laden'] ?? datei_url($d['pfad'], true),
             'upload_id' => $d['upload_id'] ?? null,
             'ampel' => isset(AMPEL[$ampel]) ? $ampel : 'offen',
+            'archiviert' => $archiv[$d['pfad']] ?? null,
             'endung' => strtoupper(pathinfo($d['name'], PATHINFO_EXTENSION)),
             'pos' => $i,
         ];
@@ -193,21 +204,32 @@ function charaktere_laden(): array
     return $ergebnis;
 }
 
+/** Gibt es diese Datei (Repo-Pfad oder upload:<id>)? */
+function karten_datei_gibt_es(string $pfad): bool
+{
+    if (preg_match('/^upload:(\d+)$/', $pfad, $m)) {
+        $gibt = db()->prepare('SELECT COUNT(*) FROM figurdateien WHERE id = ?');
+        $gibt->execute([(int) $m[1]]);
+        return (int) $gibt->fetchColumn() > 0;
+    }
+    $datei = repo_datei($pfad);
+    return $datei !== null && is_file($datei);
+}
+
+/** Rückweg aus einem Formular, nur innerhalb der Zentrale. */
+function rueckweg(string $standard): string
+{
+    $zurueck = post('zurueck');
+    return preg_match('#^/[^/\\\\]#', $zurueck) ? $zurueck : $standard;
+}
+
 /** POST /ampel: Bewertung einer Repo-Datei speichern. Antwortet mit JSON (für das Skript) oder leitet zurück. */
 function seite_ampel_setzen(): void
 {
     csrf_pruefen();
     $pfad = post('pfad');
     $wert = post('wert');
-    if (preg_match('/^upload:(\d+)$/', $pfad, $m)) {
-        $gibt = db()->prepare('SELECT COUNT(*) FROM figurdateien WHERE id = ?');
-        $gibt->execute([(int) $m[1]]);
-        $ok = (int) $gibt->fetchColumn() > 0;
-    } else {
-        $datei = repo_datei($pfad);
-        $ok = $datei !== null && is_file($datei);
-    }
-    if (!$ok || !isset(AMPEL[$wert])) {
+    if (!karten_datei_gibt_es($pfad) || !isset(AMPEL[$wert])) {
         fehlerseite(400, 'Diese Bewertung ist nicht möglich.');
     }
     db()->prepare('INSERT INTO ampel (pfad, wert, geaendert) VALUES (?, ?, ?)
@@ -218,9 +240,92 @@ function seite_ampel_setzen(): void
         echo json_encode(['ok' => true, 'wert' => $wert]);
         exit;
     }
-    $zurueck = post('zurueck');
-    if (!preg_match('#^/[^/\\\\]#', $zurueck)) {
-        $zurueck = '/pino';
+    weiterleiten(rueckweg('/pino'));
+}
+
+/**
+ * POST /archiv: Dateien ins Archiv legen (aktion=archivieren) oder zurückholen (aktion=zurueckholen).
+ * pfad kann einzeln oder als Liste pfad[] kommen (z. B. „Rote archivieren“). Die Ampel bleibt erhalten.
+ */
+function seite_archiv_setzen(): void
+{
+    csrf_pruefen();
+    $pfade = $_POST['pfad'] ?? [];
+    $pfade = array_values(array_filter(array_map('strval', is_array($pfade) ? $pfade : [$pfade]), 'karten_datei_gibt_es'));
+    $aktion = post('aktion');
+    if (!$pfade || !in_array($aktion, ['archivieren', 'zurueckholen'], true)) {
+        fehlerseite(400, 'Das ist nicht möglich.');
     }
-    weiterleiten($zurueck);
+    $db = db();
+    $abfrage = $aktion === 'archivieren'
+        ? $db->prepare('INSERT OR IGNORE INTO archiv (pfad, archiviert) VALUES (?, ?)')
+        : $db->prepare('DELETE FROM archiv WHERE pfad = ?');
+    $jetzt = jetzt();
+    foreach ($pfade as $pfad) {
+        $abfrage->execute($aktion === 'archivieren' ? [$pfad, $jetzt] : [$pfad]);
+    }
+    $anzahl = count($pfade);
+    hinweis($aktion === 'archivieren'
+        ? ($anzahl === 1 ? 'Ins Archiv gelegt.' : $anzahl . ' Dateien ins Archiv gelegt.') . ' Zu finden unter „Archiv“.'
+        : ($anzahl === 1 ? 'Datei zurückgeholt.' : $anzahl . ' Dateien zurückgeholt.'));
+    weiterleiten(rueckweg('/pino'));
+}
+
+/**
+ * Alle Stellen, an denen Dateikarten erscheinen: [anker, herkunft, link, karten].
+ * Charaktere mit Unterkategorien, die übrigen Bereiche unter „Pino und Serie“ und die Folgenseiten.
+ */
+function karten_gruppen(): array
+{
+    $gruppen = [];
+    foreach (charaktere_laden() as $c) {
+        $fid = 'figur-' . strtolower($c['name']);
+        foreach ($c['bereiche'] as $i => $b) {
+            $gruppen[] = ['anker' => $fid . '-' . $i, 'herkunft' => $c['name'] . ' · ' . $b['name'], 'link' => '/pino#' . $fid . '-' . $i, 'karten' => $b['karten']];
+        }
+    }
+    foreach (pino_abschnitte() as $a) {
+        $gruppen[] = ['anker' => $a['anker'], 'herkunft' => $a['titel'], 'link' => '/pino#' . $a['anker'], 'karten' => $a['karten']];
+    }
+    foreach (FOLGEN as $nr => $f) {
+        $gruppen[] = ['anker' => 'folge-' . $nr . '-storyboard', 'herkunft' => 'Folge ' . $nr . ' · Storyboard-Entwürfe', 'link' => '/folge/' . $nr . '#storyboard',
+            'karten' => karten(dateien_aus([$f['storyboard_ordner'], ...$f['storyboard_alt']]))];
+        $gruppen[] = ['anker' => 'folge-' . $nr . '-unterlagen', 'herkunft' => 'Folge ' . $nr . ' · Unterlagen', 'link' => '/folge/' . $nr . '#unterlagen',
+            'karten' => karten(dateien_aus($f['unterlagen']))];
+    }
+    return $gruppen;
+}
+
+/** GET /archiv: alles Archivierte, sortiert nach Herkunft. */
+function seite_archiv(): void
+{
+    $gruppen = [];
+    $gefunden = [];
+    foreach (karten_gruppen() as $g) {
+        $karten = array_values(array_filter($g['karten'], static fn ($k) => $k['archiviert'] !== null));
+        foreach ($karten as $k) {
+            $gefunden[$k['pfad']] = true;
+        }
+        if ($karten) {
+            $gruppen[] = ['anker' => 'archiv-' . $g['anker'], 'herkunft' => $g['herkunft'], 'link' => $g['link'], 'karten' => $karten];
+        }
+    }
+    // Archiviertes, das an keiner Stelle mehr auftaucht (z. B. aus dem Katalog genommen).
+    $rest = [];
+    foreach (array_keys(archiv_gespeichert()) as $pfad) {
+        if (isset($gefunden[$pfad]) || str_starts_with((string) $pfad, 'upload:')) {
+            continue;
+        }
+        $rest = [...$rest, ...dateien_aus([(string) $pfad])];
+    }
+    if ($rest) {
+        $gruppen[] = ['anker' => 'archiv-sonstige', 'herkunft' => 'Sonstige', 'link' => '', 'karten' => karten($rest)];
+    }
+    ansicht('archiv', ['titel' => 'Archiv · Pino und Serie', 'aktiv' => 'pino', 'gruppen' => $gruppen]);
+}
+
+/** Anzahl archivierter Dateien (für den Reiter). */
+function archiv_anzahl(): int
+{
+    return count(archiv_gespeichert());
 }

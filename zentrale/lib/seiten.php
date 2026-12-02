@@ -119,14 +119,21 @@ function seite_marke(): void
     ]);
 }
 
-function seite_pino(): void
+/** Die Galerien aus PINO_ABSCHNITTE mit ihren Karten. */
+function pino_abschnitte(): array
 {
-    $charaktere = charaktere_laden();
     $abschnitte = [];
     foreach (PINO_ABSCHNITTE as $a) {
         $dateien = [...dateien_aus($a['quellen'], !empty($a['flach']), $a['weglassen'] ?? ''), ...eigene_dateien($a['titel'])];
         $abschnitte[] = ['titel' => $a['titel'], 'anker' => gruppe_anker($a['titel']), 'ordner' => $a['ordner'], 'text' => $a['text'], 'karten' => karten($dateien)];
     }
+    return $abschnitte;
+}
+
+function seite_pino(): void
+{
+    $charaktere = charaktere_laden();
+    $abschnitte = pino_abschnitte();
     $folgen = [];
     foreach (FOLGEN as $nr => $f) {
         $folgen[] = ['nr' => $nr, 'titel' => $f['titel'], 'text' => $f['text'], 'panels' => folge_zaehlen('storyboard', $nr), 'board' => folge_zaehlen('folgenboard', $nr)];
