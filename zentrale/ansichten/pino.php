@@ -2,29 +2,18 @@
   <h1 class="titel-1">Pino und Serie</h1>
   <p>„Pinos Nachbarschaft“: Charaktere, Orte, Konzepte und die Arbeit an den Folgen. Alles direkt aus dem Marketing-Repo.</p>
   <?php $reiter = 'material'; include __DIR__ . '/pino-reiter.php'; ?>
-  <nav class="sprungliste" aria-label="Abschnitte" data-reiter>
+  <nav class="sprungliste reiter-bereiche" aria-label="Bereiche" data-reiter>
     <a href="#charaktere">Charaktere</a>
     <a href="#folgen">Drehbuch und Produktion</a>
     <?php foreach ($abschnitte as $a): ?><a href="#<?= e($a['anker']) ?>"><?= e($a['titel']) ?></a><?php endforeach; ?>
   </nav>
 </header>
-<a class="karte stil-karte" href="/stil">
-  <span class="stil-karte__text">
-    <span class="gedaempft">Unser Stil</span>
-    <strong>Taktiles 2.5D: handgemachte 3D-Miniaturwelten, warmes Kinolicht, gezeichnete 2D-Mimik.</strong>
-  </span>
-  <span class="stil-karte__flow" aria-label="FLOW">
-    <?php foreach (FLOW as $buchstabe => $f): ?><span class="flow__buchstabe" title="<?= e($f['name']) ?>"><?= e($buchstabe) ?></span><?php endforeach; ?>
-  </span>
-  <span class="stil-karte__mehr">Stil ansehen →</span>
-</a>
-
 <section class="abschnitt" id="charaktere">
   <h2 class="titel-2">Charaktere</h2>
-  <p class="gedaempft">Ampel an jeder Datei: <span class="ampel-legende ampel-legende--gruen">Grün</span> besonders gut, <span class="ampel-legende ampel-legende--gelb">Gelb</span> weiterverfolgen, <span class="ampel-legende ampel-legende--rot">Rot</span> ignorieren. Grün steht vorne, Rot ausgegraut hinten. Nochmal klicken hebt die Bewertung auf. Was nicht gebraucht wird: über ⋯ → <strong>Archivieren</strong>, es landet im Reiter <a href="/archiv">Archiv</a>.</p>
-  <nav class="sprungliste sprungliste--figuren" aria-label="Charaktere" data-reiter>
+  <nav class="sprungliste reiter-figuren" aria-label="Figuren" data-reiter>
     <?php foreach ($charaktere as $c): ?><a href="#figur-<?= e(strtolower($c['name'])) ?>"><?= e($c['name']) ?></a><?php endforeach; ?>
   </nav>
+  <p class="hinweis ampel-kurz"><span class="ampel-legende ampel-legende--gruen">Grün</span> gut · <span class="ampel-legende ampel-legende--gelb">Gelb</span> weiterverfolgen · <span class="ampel-legende ampel-legende--rot">Rot</span> ignorieren · Nicht Gebrauchtes über ⋯ <a href="/archiv">archivieren</a></p>
   <?php foreach ($charaktere as $c): $fid = 'figur-' . strtolower($c['name']); ?>
     <div class="karte figur" id="<?= e($fid) ?>">
       <div class="abschnitt__kopf">
@@ -33,9 +22,6 @@
         <?php if ($c['ordner'] !== ''): ?><a href="/dateien?pfad=<?= e(rawurlencode($c['ordner'])) ?>">Ordner öffnen</a><?php endif; ?>
       </div>
       <?php if ($c['text'] !== ''): ?><p class="gedaempft"><?= e($c['text']) ?></p><?php endif; ?>
-      <nav class="sprungliste sprungliste--klein" aria-label="Unterkategorien <?= e($c['name']) ?>">
-        <?php foreach ($c['bereiche'] as $i => $b): ?><a href="#<?= e($fid) ?>-<?= $i ?>"><?= e($b['name']) ?> <span class="chip__zahl"><?= count($b['karten']) ?></span></a><?php endforeach; ?>
-      </nav>
       <?php if ($c['farben']): ?>
         <div class="palette" aria-label="<?= e($c['farben_titel']) ?>">
           <span class="palette__titel"><?= e($c['farben_titel']) ?></span>
@@ -44,6 +30,9 @@
           <?php endforeach; ?>
         </div>
       <?php endif; ?>
+      <nav class="sprungliste reiter-unter" aria-label="Unterkategorien <?= e($c['name']) ?>" data-reiter>
+        <?php foreach ($c['bereiche'] as $i => $b): ?><a href="#<?= e($fid) ?>-<?= $i ?>"><?= e($b['name']) ?> <span class="chip__zahl"><?= count($b['karten']) ?></span></a><?php endforeach; ?>
+      </nav>
       <?php foreach ($c['bereiche'] as $i => $b): ?>
         <div class="unterkategorie" id="<?= e($fid) ?>-<?= $i ?>">
           <div class="abschnitt__kopf">
