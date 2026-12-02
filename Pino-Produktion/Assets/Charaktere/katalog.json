@@ -150,5 +150,22 @@
         ]
       }
     ]
+  },
+  "Jan": {
+    "text": "",
+    "ordner": "Pino-Produktion/Assets/Charaktere/Jan",
+    "bereiche": [
+      {
+        "name": "Ur-Jan",
+        "text": "Der Ur-Jan: Referenzbilder für Meshy (Multi-View, T-Pose) und das Meshy-Modell daraus. Maßstab für alle 3D-Bilder.",
+        "dateien": [
+          ["Pino-Produktion/Assets/Charaktere/Jan/Ur-Jan/2026-12-02_Jan_Ur-Jan_T-Pose-Vorne.png", "Referenz: vorne (Hauptansicht)", "offen"],
+          ["Pino-Produktion/Assets/Charaktere/Jan/Ur-Jan/2026-12-02_Jan_Ur-Jan_T-Pose-Links.png", "Referenz: linke Seite", "offen"],
+          ["Pino-Produktion/Assets/Charaktere/Jan/Ur-Jan/2026-12-02_Jan_Ur-Jan_T-Pose-Hinten.png", "Referenz: Rückseite", "offen"],
+          ["Pino-Produktion/Assets/Charaktere/Jan/Ur-Jan/2026-12-02_Jan_Ur-Jan_T-Pose-Rechts.png", "Referenz: rechte Seite", "offen"],
+          ["Pino-Konzepte/Meshy-Referenzen/Jan-T-Pose.png", "Alte T-Pose", "offen"]
+        ]
+      }
+    ]
   }
 }

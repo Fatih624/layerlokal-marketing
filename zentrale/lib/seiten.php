@@ -17,7 +17,7 @@ const PINO_ABSCHNITTE = [
         'weglassen' => '/^(Pino-Mimik|Pino-Figurenansichten|Pino-Storyboard.*|LayerLokal-Pino-Konzeptbuch-Mina)\./', 'text' => 'Konzeptheft, Werkstattszene und Stil-Grundlagen.'],
     ['titel' => 'Weitere Figuren', 'ordner' => 'Pino-Konzepte/Meshy-Referenzen',
         'quellen' => ['Pino-Konzepte/Meshy-Referenzen', 'Pino-Konzepte/Entwuerfe-Vater-und-Sohn/Sohn-T-Pose.png', 'Pino-Konzepte/Entwuerfe-Vater-und-Sohn/Vater-T-Pose-v2.png'],
-        'weglassen' => '/^(Mina|Pino|Riko)-/', 'text' => 'T-Pose-Vorlagen für Figuren, die noch keine eigene Sparte haben.'],
+        'weglassen' => '/^(Mina|Pino|Riko|Jan)-/', 'text' => 'T-Pose-Vorlagen für Figuren, die noch keine eigene Sparte haben.'],
     ['titel' => 'Grease-Pencil-Tests', 'ordner' => 'Pino-Konzepte/Grease-Pencil', 'flach' => true, 'quellen' => ['Pino-Konzepte/Grease-Pencil'],
         'weglassen' => '/^Mina-/', 'text' => 'Gezeichnete Mimik in Blender.'],
 ];
