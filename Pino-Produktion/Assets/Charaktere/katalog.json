@@ -90,6 +90,10 @@
         "name": "Ur-Pino",
         "text": "Der Ur-Pino: Referenzbilder für Meshy (Multi-View, T-Pose) und das Meshy-Modell daraus. Maßstab für alle 3D-Bilder.",
         "dateien": [
+          ["Pino-Produktion/Assets/Charaktere/Pino/Ur-Pino/2026-12-02_Pino_Ur-Pino_T-Pose-Vorne.png", "Referenz: vorne (Hauptansicht)", "offen"],
+          ["Pino-Produktion/Assets/Charaktere/Pino/Ur-Pino/2026-12-02_Pino_Ur-Pino_T-Pose-Links.png", "Referenz: linke Seite", "offen"],
+          ["Pino-Produktion/Assets/Charaktere/Pino/Ur-Pino/2026-12-02_Pino_Ur-Pino_T-Pose-Hinten.png", "Referenz: Rückseite", "offen"],
+          ["Pino-Produktion/Assets/Charaktere/Pino/Ur-Pino/2026-12-02_Pino_Ur-Pino_T-Pose-Rechts.png", "Referenz: rechte Seite", "offen"],
           ["Pino-Konzepte/Meshy-Referenzen/Pino-T-Pose.png", "T-Pose", "offen"],
           ["Pino-Produktion/Assets/Charaktere/Pino/Meshy/01-Vorne.png", "Ohne Gesicht: vorne", "offen"],
           ["Pino-Produktion/Assets/Charaktere/Pino/Meshy/02-Seite.png", "Ohne Gesicht: Seite", "offen"],
