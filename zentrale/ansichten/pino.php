@@ -11,10 +11,10 @@
 <section class="abschnitt" id="charaktere">
   <h2 class="titel-2">Charaktere</h2>
   <nav class="sprungliste reiter-figuren" aria-label="Figuren" data-reiter>
-    <?php foreach ($charaktere as $c): ?><a href="#figur-<?= e(strtolower($c['name'])) ?>"><?= e($c['name']) ?></a><?php endforeach; ?>
+    <?php foreach ($charaktere as $c): ?><a href="#<?= e(gruppe_anker($c['name'])) ?>"><?= e($c['name']) ?></a><?php endforeach; ?>
   </nav>
   <p class="hinweis ampel-kurz"><span class="ampel-legende ampel-legende--gruen">Grün</span> gut · <span class="ampel-legende ampel-legende--gelb">Gelb</span> weiterverfolgen · <span class="ampel-legende ampel-legende--rot">Rot</span> ignorieren · Nicht Gebrauchtes über ⋯ <a href="/archiv">archivieren</a></p>
-  <?php foreach ($charaktere as $c): $fid = 'figur-' . strtolower($c['name']); ?>
+  <?php foreach ($charaktere as $c): $fid = gruppe_anker($c['name']); ?>
     <div class="karte figur" id="<?= e($fid) ?>">
       <div class="abschnitt__kopf">
         <h3 class="titel-2"><?= e($c['name']) ?></h3>
