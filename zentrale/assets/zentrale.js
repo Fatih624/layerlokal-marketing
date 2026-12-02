@@ -65,6 +65,7 @@
       return { nav, links, felder };
     }).filter((l) => l.felder.every(Boolean));
     if (!leisten.length) return;
+    document.body.classList.add('mit-reitern');
     const zeigen = (leiste, i) => {
       leiste.felder.forEach((f, j) => { f.hidden = j !== i; });
       leiste.links.forEach((a, j) => { a.setAttribute('aria-current', j === i ? 'true' : 'false'); });

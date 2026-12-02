@@ -457,3 +457,18 @@ tr.ueberfaellig td:first-child { box-shadow: inset 4px 0 0 var(--warning); }
 .sprungliste--figuren { margin-bottom: var(--space-3); }
 .sprungliste--figuren a { padding: 8px 20px; font-size: 15px; }
 .reiterleiste ~ * [hidden], .abschnitt[hidden], .figur[hidden] { display: none !important; }
+
+/* Pino und Serie: drei Reiter-Ebenen, jede mit eigenem Aussehen (aufgeräumt 02.12.2026). */
+.reiter-bereiche { gap: 2px; padding: 4px; background: var(--surface-sunken); border-radius: var(--radius-pill); width: fit-content; max-width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+.reiter-bereiche a { border: 0; background: transparent; white-space: nowrap; padding: 8px 16px; color: var(--ink-muted); }
+.reiter-bereiche a[aria-current="true"] { background: var(--surface-raised); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.reiter-figuren a { padding: 8px 22px; font-size: 15px; }
+.reiter-unter { gap: 0; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+.reiter-unter a { border: 0; border-radius: 0; background: transparent; padding: 8px 12px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--ink-muted); font-size: 14px; }
+.reiter-unter a[aria-current="true"] { background: transparent; color: var(--ink); border-bottom-color: var(--brand, #b5532f); }
+.reiter-unter a[aria-current="true"] .chip__zahl { color: var(--ink-muted); opacity: 1; }
+.ampel-kurz { margin: 0; }
+/* Mit aktiven Reitern sind die Überschriften doppelt: ausblenden, Aktionen bleiben. */
+.mit-reitern .abschnitt > h2, .mit-reitern .abschnitt > .abschnitt__kopf > h2, .mit-reitern .unterkategorie > .abschnitt__kopf > h4 { display: none; }
+.mit-reitern .unterkategorie { border-top: 0; padding-top: 0; }
+.unterkategorie[hidden] { display: none !important; }
