@@ -10,6 +10,7 @@
 
 Illustriertes Serienkonzept für Kinder von etwa 6 bis 9 Jahren. Pino und seine Freunde lösen kleine Probleme in der Nachbarschaft. LayerLokal hilft ihnen, Menschen mit einem 3D-Drucker in der Nähe zu finden.
 
+- [Pino · das Original](Pino-Original/README.md): verbindliche Vektorfigur (SVG) als Vorlage für alle Fassungen
 - [Konzeptheft als PDF](Pino-Konzepte/LayerLokal-Pino-Konzeptheft.pdf)
 - [Storyboard v3 für die Pilotfolge „Das vierte Rad“](Pino-Konzepte/Pino-Storyboard-v3.png)
 - [Figurenansichten](Pino-Konzepte/Pino-Figurenansichten.png), [Pinos Mimik](Pino-Konzepte/Pino-Mimik.png) und [Werkstattszene](Pino-Konzepte/Pino-Werkstatt.png)
