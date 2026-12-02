@@ -9,6 +9,17 @@
     },
     "bereiche": [
       {
+        "name": "Ur-Mina",
+        "text": "Die Ur-Mina: das Meshy-Modell und die Referenzbilder, aus denen Meshy es erzeugt hat (Ansichten bewusst ohne Gesicht).",
+        "dateien": [
+          ["Pino-Produktion/Assets/Modelle/Meshy-Originale/Mina/Mina-Meshy-Original.glb", "Ur-Mina: Meshy-Modell (Original, hochauflösend)", "offen"],
+          ["Pino-Konzepte/Meshy-Referenzen/Mina-T-Pose.png", "T-Pose mit Gesicht", "offen"],
+          ["Pino-Produktion/Assets/Charaktere/Mina/Meshy/01-Vorne.png", "Ohne Gesicht: vorne", "offen"],
+          ["Pino-Produktion/Assets/Charaktere/Mina/Meshy/02-Seite.png", "Ohne Gesicht: Seite", "offen"],
+          ["Pino-Produktion/Assets/Charaktere/Mina/Meshy/03-Hinten.png", "Ohne Gesicht: hinten", "offen"]
+        ]
+      },
+      {
         "name": "Zielbilder",
         "text": "So soll Mina aussehen. Maßstab für jedes Modell, Video und jede KI-Generierung.",
         "dateien": [
@@ -46,20 +57,9 @@
         ]
       },
       {
-        "name": "Meshy-Vorlagen",
-        "text": "Bilder, aus denen Meshy das 3D-Modell erzeugt hat. Die Ansichten sind bewusst ohne Gesicht.",
-        "dateien": [
-          ["Pino-Konzepte/Meshy-Referenzen/Mina-T-Pose.png", "T-Pose mit Gesicht", "offen"],
-          ["Pino-Produktion/Assets/Charaktere/Mina/Meshy/01-Vorne.png", "Ohne Gesicht: vorne", "offen"],
-          ["Pino-Produktion/Assets/Charaktere/Mina/Meshy/02-Seite.png", "Ohne Gesicht: Seite", "offen"],
-          ["Pino-Produktion/Assets/Charaktere/Mina/Meshy/03-Hinten.png", "Ohne Gesicht: hinten", "offen"]
-        ]
-      },
-      {
         "name": "3D-Modell",
         "text": "Modelle aus Meshy. Das Original hat die sauberen Locken, die reduzierte Fassung nicht.",
         "dateien": [
-          ["Pino-Produktion/Assets/Modelle/Meshy-Originale/Mina/Mina-Meshy-Original.glb", "Meshy-Original, hochauflösend", "offen"],
           ["Pino-Produktion/Assets/Modelle/Meshy-Originale/Mina/Mina-Meshy-Quad-32954.zip", "Meshy, reduziert (33 000 Flächen)", "offen"]
         ]
       },
