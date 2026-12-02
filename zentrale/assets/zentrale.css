@@ -425,9 +425,10 @@ tr.ueberfaellig td:first-child { box-shadow: inset 4px 0 0 var(--warning); }
 .datei-karte--rot .karten-menue__liste, .datei-karte--gelb .karten-menue__liste { filter: none; }
 .inline-form { display: inline; margin: 0; }
 .link-knopf--gefahr { color: var(--danger); }
-.entfernt { font-size: 14px; }
-.entfernt > summary { cursor: pointer; color: var(--ink-muted); font-weight: 650; }
-.entfernt__liste { margin: var(--space-2) 0 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-1, 4px); }
+.archiv-hinweis { font-size: 14px; margin: var(--space-2) 0 0; }
+.archiv-hinweis a { color: var(--ink-muted); font-weight: 650; }
+.karten-filter .inline-form .link-knopf { font-size: 14px; }
+.karten-filter [hidden] { display: none; }
 
 /* Bildansicht (Lichtbox) */
 .lichtbox-offen, .lichtbox-offen body { overflow: hidden; }

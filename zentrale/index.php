@@ -86,6 +86,10 @@ if ($pfad === '/ampel' && $methode === 'POST') {
     seite_ampel_setzen();
     exit;
 }
+if ($pfad === '/archiv' && $methode === 'POST') {
+    seite_archiv_setzen();
+    exit;
+}
 if (preg_match('#^/folge/(\d+)$#', $pfad, $m)) {
     seite_folge((int) $m[1]);
     exit;
@@ -101,6 +105,7 @@ match ($pfad) {
     '/marke.zip' => seite_zip('Marke'),
     '/pino' => seite_pino(),
     '/stil' => seite_stil(),
+    '/archiv' => seite_archiv(),
     '/videos' => seite_videos(),
     '/moodboard' => seite_moodboard(),
     '/social' => seite_social(),

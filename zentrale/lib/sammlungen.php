@@ -363,6 +363,7 @@ function seite_loeschen(string $name, int $id): void
     if ($name === 'figurdateien') {
         $s['zurueck'] = '/pino#' . gruppe_anker((string) $eintrag['gruppe']);
         db()->prepare('DELETE FROM ampel WHERE pfad = ?')->execute(['upload:' . $id]);
+        db()->prepare('DELETE FROM archiv WHERE pfad = ?')->execute(['upload:' . $id]);
     }
     db()->prepare('DELETE FROM ' . $s['tabelle'] . ' WHERE id = ?')->execute([$id]);
     foreach ($s['felder'] as $feld => $def) {

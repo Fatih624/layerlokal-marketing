@@ -216,12 +216,20 @@ function schema_anlegen(PDO $db): void
             wert TEXT NOT NULL,
             geaendert TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS archiv (
+            pfad TEXT PRIMARY KEY,
+            archiviert TEXT NOT NULL
+        );
         CREATE TABLE IF NOT EXISTS anmeldeversuche (
             quelle TEXT PRIMARY KEY,
             ablauf INTEGER NOT NULL,
             anzahl INTEGER NOT NULL
         );
         SQL);
+
+    // Früher „Aus der Zentrale entfernt“ (Ampel-Wert „weg“): jetzt im Archiv.
+    $db->exec("INSERT OR IGNORE INTO archiv (pfad, archiviert) SELECT pfad, geaendert FROM ampel WHERE wert = 'weg';
+        DELETE FROM ampel WHERE wert = 'weg';");
 
     // Startbestand der Social-Media-Kanäle (Stand Social-Media/README.md, 26.11.2026).
     if ((int) $db->query('SELECT COUNT(*) FROM kanaele')->fetchColumn() === 0) {

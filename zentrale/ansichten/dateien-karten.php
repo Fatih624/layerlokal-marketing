@@ -1,20 +1,30 @@
 <?php
 /**
  * Dateikarten mit Typ-Filter und Ampel. Erwartet $karten (aus karten()) und optional $zurueck (Rückweg).
- * Grün steht vorne in voller Farbe, Gelb leicht blass, Rot ausgegraut hinten. Ausgeblendete stehen eingeklappt darunter.
+ * Grün steht vorne in voller Farbe, Gelb leicht blass, Rot ausgegraut hinten.
+ * Archivierte Karten erscheinen nicht, nur ein Hinweis mit Link ins Archiv ($archivAnker: Sprungmarke dort).
+ * Mit $archivModus = true (Archivseite) zeigt das Menü „Zurückholen“ statt „Archivieren“.
  */
 $zurueck = $zurueck ?? ($_SERVER['REQUEST_URI'] ?? '/pino');
-$weg = array_values(array_filter($karten, static fn ($k) => $k['ampel'] === 'weg'));
-$karten = array_values(array_filter($karten, static fn ($k) => $k['ampel'] !== 'weg'));
+$archivModus = $archivModus ?? false;
+$imArchiv = $archivModus ? [] : array_values(array_filter($karten, static fn ($k) => $k['archiviert'] !== null));
+if (!$archivModus) {
+    $karten = array_values(array_filter($karten, static fn ($k) => $k['archiviert'] === null));
+}
 $typen = array_values(array_unique(array_column($karten, 'typ')));
-$hatRot = in_array('rot', array_column($karten, 'ampel'), true);
-$ampelForm = static function (array $k, string $wert, string $text, string $klasse) use ($zurueck): string {
-    return '<form method="post" action="/ampel" class="inline-form">' . csrf_feld()
-        . '<input type="hidden" name="pfad" value="' . e($k['pfad']) . '"><input type="hidden" name="zurueck" value="' . e($zurueck) . '">'
-        . '<button type="submit" name="wert" value="' . e($wert) . '" class="' . e($klasse) . '">' . e($text) . '</button></form>';
+$rote = array_values(array_filter($karten, static fn ($k) => $k['ampel'] === 'rot'));
+$hatRot = $rote !== [];
+$archivForm = static function (array $pfade, string $aktion, string $text, string $klasse, string $extra = '') use ($zurueck): string {
+    $felder = '';
+    foreach ($pfade as $p) {
+        $felder .= '<input type="hidden" name="pfad[]" value="' . e($p) . '">';
+    }
+    return '<form method="post" action="/archiv" class="inline-form"' . $extra . '>' . csrf_feld() . $felder
+        . '<input type="hidden" name="aktion" value="' . e($aktion) . '"><input type="hidden" name="zurueck" value="' . e($zurueck) . '">'
+        . '<button type="submit" class="' . e($klasse) . '">' . e($text) . '</button></form>';
 };
 ?>
-<?php if (count($typen) > 1 || $hatRot): ?>
+<?php if ($karten && (count($typen) > 1 || !$archivModus || $hatRot)): ?>
   <div class="karten-filter" data-karten-filter>
     <?php if (count($typen) > 1): ?>
       <button type="button" class="chip" data-filter-typ="" aria-pressed="true">Alle <span class="chip__zahl"><?= count($karten) ?></span></button>
@@ -22,8 +32,9 @@ $ampelForm = static function (array $k, string $wert, string $text, string $klas
         <button type="button" class="chip" data-filter-typ="<?= e($typ) ?>" aria-pressed="false"><?= e($name) ?> <span class="chip__zahl"><?= count(array_filter($karten, static fn ($k) => $k['typ'] === $typ)) ?></span></button>
       <?php endforeach; ?>
     <?php endif; ?>
-    <?php if ($hatRot): ?>
-      <label class="haken karten-filter__rot"><input type="checkbox" data-rot-ausblenden> Rote ausblenden</label>
+    <label class="haken karten-filter__rot" data-nur-mit-rot<?= $hatRot ? '' : ' hidden' ?>><input type="checkbox" data-rot-ausblenden> Rote ausblenden</label>
+    <?php if (!$archivModus): ?>
+      <span data-nur-mit-rot<?= $hatRot ? '' : ' hidden' ?>><?= $archivForm(array_column($rote, 'pfad'), 'archivieren', 'Rote archivieren', 'link-knopf', ' data-rote-archivieren') ?></span>
     <?php endif; ?>
   </div>
 <?php endif; ?>
@@ -59,11 +70,14 @@ $ampelForm = static function (array $k, string $wert, string $text, string $klas
             <summary aria-label="Mehr">⋯</summary>
             <div class="karten-menue__liste">
               <a href="<?= e($k['laden']) ?>">Herunterladen</a>
+              <?php if ($archivModus): ?>
+                <?= $archivForm([$k['pfad']], 'zurueckholen', 'Zurückholen', 'link-knopf') ?>
+              <?php else: ?>
+                <?= $archivForm([$k['pfad']], 'archivieren', 'Archivieren', 'link-knopf') ?>
+              <?php endif; ?>
               <?php if ($k['upload_id'] !== null): ?>
                 <a href="/eintrag/figurdateien/<?= (int) $k['upload_id'] ?>">Bearbeiten</a>
                 <?= loesch_knopf('figurdateien', (int) $k['upload_id'], 'Datei') ?>
-              <?php else: ?>
-                <?= $ampelForm($k, 'weg', 'Aus der Zentrale entfernen', 'link-knopf link-knopf--gefahr') ?>
               <?php endif; ?>
             </div>
           </details>
@@ -73,13 +87,6 @@ $ampelForm = static function (array $k, string $wert, string $text, string $klas
   <?php endforeach; ?>
 </div>
 <?php endif; ?>
-<?php if ($weg): ?>
-  <details class="entfernt">
-    <summary><?= count($weg) ?> entfernt</summary>
-    <ul class="entfernt__liste">
-      <?php foreach ($weg as $k): ?>
-        <li><a href="<?= e($k['url']) ?>"><?= e($k['titel']) ?></a> <span class="hinweis"><?= e($k['endung']) ?></span> <?= $ampelForm($k, 'offen', 'Zurückholen', 'link-knopf') ?></li>
-      <?php endforeach; ?>
-    </ul>
-  </details>
+<?php if ($imArchiv): ?>
+  <p class="archiv-hinweis"><a href="/archiv<?= isset($archivAnker) ? '#archiv-' . e($archivAnker) : '' ?>"><?= count($imArchiv) ?> im Archiv</a></p>
 <?php endif; ?>

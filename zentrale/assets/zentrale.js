@@ -138,7 +138,7 @@
 
   // Dateikarten: Typ-Filter, „Rote ausblenden“, Ampel per Klick (ohne Neuladen; nochmal klicken = aufheben).
   function karten() {
-    const RANG = { gruen: 0, gelb: 1, offen: 2, rot: 3, weg: 4 };
+    const RANG = { gruen: 0, gelb: 1, offen: 2, rot: 3 };
     document.querySelectorAll('[data-karten]').forEach((liste) => {
       const filter = liste.previousElementSibling?.matches('[data-karten-filter]') ? liste.previousElementSibling : null;
       let typ = '';
@@ -147,6 +147,8 @@
         liste.querySelectorAll('.datei-karte').forEach((k) => {
           k.hidden = (typ !== '' && k.dataset.typ !== typ) || (rotWeg && k.dataset.ampel === 'rot');
         });
+        const hatRot = !!liste.querySelector('.datei-karte[data-ampel="rot"]');
+        filter?.querySelectorAll('[data-nur-mit-rot]').forEach((el) => { el.hidden = !hatRot; });
       };
       filter?.querySelectorAll('[data-filter-typ]').forEach((b) => b.addEventListener('click', () => {
         typ = b.dataset.filterTyp;
@@ -154,6 +156,14 @@
         anwenden();
       }));
       filter?.querySelector('[data-rot-ausblenden]')?.addEventListener('change', anwenden);
+      // „Rote archivieren“: nimmt die Karten, die jetzt rot sind (auch frisch per Klick bewertete).
+      filter?.querySelector('[data-rote-archivieren]')?.addEventListener('submit', (e) => {
+        const form = e.currentTarget;
+        const pfade = [...liste.querySelectorAll('.datei-karte[data-ampel="rot"] [data-ampel-form] input[name="pfad"]')].map((i) => i.value);
+        if (!pfade.length) { e.preventDefault(); return; }
+        form.querySelectorAll('input[name="pfad[]"]').forEach((i) => i.remove());
+        pfade.forEach((p) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = 'pfad[]'; i.value = p; form.appendChild(i); });
+      });
       const sortieren = () => {
         [...liste.children]
           .sort((a, b) => (RANG[a.dataset.ampel] - RANG[b.dataset.ampel]) || (a.dataset.pos - b.dataset.pos))
