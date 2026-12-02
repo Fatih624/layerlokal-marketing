@@ -53,14 +53,49 @@
     document.querySelectorAll('[data-zeichnen]').forEach(zeichenflaeche);
     karten();
     lichtbox();
+    reiterleisten();
   });
+
+  // Reiter: Eine Knopfleiste mit data-reiter zeigt immer nur einen ihrer Bereiche (Ziel der Links).
+  // Ohne JavaScript bleibt alles untereinander sichtbar. Sprungmarken (#figur-mina-2) öffnen den passenden Reiter.
+  function reiterleisten() {
+    const leisten = [...document.querySelectorAll('nav[data-reiter]')].map((nav) => {
+      const links = [...nav.querySelectorAll('a[href^="#"]')];
+      const felder = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+      return { nav, links, felder };
+    }).filter((l) => l.felder.every(Boolean));
+    if (!leisten.length) return;
+    const zeigen = (leiste, i) => {
+      leiste.felder.forEach((f, j) => { f.hidden = j !== i; });
+      leiste.links.forEach((a, j) => { a.setAttribute('aria-current', j === i ? 'true' : 'false'); });
+    };
+    const ausHash = () => {
+      const ziel = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      leisten.forEach((l) => {
+        const i = ziel ? l.felder.findIndex((f) => f.contains(ziel)) : -1;
+        if (i >= 0) zeigen(l, i);
+        else if (!l.links.some((a) => a.getAttribute('aria-current') === 'true')) zeigen(l, 0);
+      });
+      if (ziel && !leisten.some((l) => l.felder.includes(ziel))) ziel.scrollIntoView();
+    };
+    leisten.forEach((l) => {
+      l.nav.classList.add('reiterleiste');
+      l.links.forEach((a, i) => a.addEventListener('click', (e) => {
+        e.preventDefault();
+        zeigen(l, i);
+        history.replaceState(null, '', a.hash);
+      }));
+    });
+    ausHash();
+    window.addEventListener('hashchange', ausHash);
+  }
 
   // Bildansicht: Klick auf ein Bild öffnet es groß über der Seite. Esc, × oder Klick daneben schließt,
   // Pfeiltasten blättern innerhalb derselben Galerie. Strg/Cmd-Klick öffnet weiterhin in neuem Tab.
   function lichtbox() {
     const GRUPPE = '[data-karten], .galerie, .moodboard, .storyboard, .referenzen';
     const istBildLink = (a) => a && a.querySelector(':scope > img') && !/\.pdf(\?|$)/i.test(a.getAttribute('href') || '');
-    let box = null, bild = null, text = null, zaehler = null, original = null, liste = [], index = 0, ausloeser = null, scrollPos = 0;
+    let box = null, bild = null, text = null, zaehler = null, original = null, laden = null, liste = [], index = 0, ausloeser = null, scrollPos = 0;
 
     const bauen = () => {
       box = document.createElement('div');
@@ -72,13 +107,14 @@
       box.innerHTML = '<button type="button" class="lichtbox__zu" aria-label="Schließen (Esc)">×</button>'
         + '<button type="button" class="lichtbox__pfeil lichtbox__pfeil--zurueck" aria-label="Vorheriges Bild">‹</button>'
         + '<figure class="lichtbox__bild"><img alt=""><figcaption><span class="lichtbox__text"></span> '
-        + '<span class="lichtbox__zaehler"></span> <a class="lichtbox__original" target="_blank" rel="noopener">Original öffnen</a></figcaption></figure>'
+        + '<span class="lichtbox__zaehler"></span> <a class="lichtbox__original" target="_blank" rel="noopener">Original öffnen</a> <a class="lichtbox__original lichtbox__laden" download>Herunterladen</a></figcaption></figure>'
         + '<button type="button" class="lichtbox__pfeil lichtbox__pfeil--vor" aria-label="Nächstes Bild">›</button>';
       document.body.appendChild(box);
       bild = box.querySelector('img');
       text = box.querySelector('.lichtbox__text');
       zaehler = box.querySelector('.lichtbox__zaehler');
       original = box.querySelector('.lichtbox__original');
+      laden = box.querySelector('.lichtbox__laden');
       box.querySelector('.lichtbox__zu').addEventListener('click', schliessen);
       box.querySelector('.lichtbox__pfeil--zurueck').addEventListener('click', () => zeigen(index - 1));
       box.querySelector('.lichtbox__pfeil--vor').addEventListener('click', () => zeigen(index + 1));
@@ -94,6 +130,7 @@
       text.textContent = vorschau?.alt || '';
       zaehler.textContent = liste.length > 1 ? `${index + 1} / ${liste.length}` : '';
       original.href = a.href;
+      laden.href = a.href + (a.href.includes('?') ? '&' : '?') + 'download=1';
       box.querySelectorAll('.lichtbox__pfeil').forEach((p) => { p.hidden = liste.length < 2; });
     };
     const oeffnen = (a) => {

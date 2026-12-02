@@ -379,9 +379,11 @@ tr.ueberfaellig td:first-child { box-shadow: inset 4px 0 0 var(--warning); }
 .karten-filter__rot { margin-left: auto; }
 .karten { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--space-4); }
 .karten > * { min-width: 0; }
-.datei-karte { display: flex; flex-direction: column; background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; transition: opacity .15s ease, filter .15s ease; }
+.datei-karte { position: relative; display: flex; flex-direction: column; background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); transition: opacity .15s ease, filter .15s ease; }
 .datei-karte[hidden] { display: none; }
-.datei-karte__medium { aspect-ratio: 4 / 3; background: var(--surface-sunken); display: grid; place-items: center; overflow: hidden; }
+.datei-karte__medium { aspect-ratio: 4 / 3; background: var(--surface-sunken); display: grid; place-items: center; overflow: hidden; border-radius: calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px) 0 0; }
+/* Offenes ⋯-Menü liegt über den Nachbarkarten. */
+.datei-karte:has(.karten-menue[open]) { z-index: 6; opacity: 1; }
 .datei-karte__medium a, .datei-karte__medium img, .datei-karte__medium video { width: 100%; height: 100%; display: block; }
 .datei-karte__medium img { object-fit: contain; padding: var(--space-2); }
 .datei-karte__medium video { object-fit: contain; background: #000; }
@@ -421,7 +423,8 @@ tr.ueberfaellig td:first-child { box-shadow: inset 4px 0 0 var(--warning); }
 .karten-menue { position: relative; }
 .karten-menue > summary { list-style: none; cursor: pointer; font-weight: 800; font-size: 18px; line-height: 1; padding: 4px 10px; border-radius: var(--radius-pill); border: 1px solid var(--line); }
 .karten-menue > summary::-webkit-details-marker { display: none; }
-.karten-menue__liste { position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 5; display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; padding: var(--space-3); background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-card); min-width: 220px; font-size: 14px; }
+.karten-menue__liste { position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 5; display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; padding: var(--space-3); background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-card); width: max-content; min-width: 170px; max-width: 260px; font-size: 14px; }
+.karten-menue__liste .hinweis { font-size: 12px; }
 .datei-karte--rot .karten-menue__liste, .datei-karte--gelb .karten-menue__liste { filter: none; }
 .inline-form { display: inline; margin: 0; }
 .link-knopf--gefahr { color: var(--danger); }
@@ -446,3 +449,11 @@ tr.ueberfaellig td:first-child { box-shadow: inset 4px 0 0 var(--warning); }
 .lichtbox__pfeil--vor { grid-column: 3; justify-self: center; }
 .lichtbox__pfeil[hidden] { visibility: hidden; display: grid; }
 @media (max-width: 640px) { .lichtbox { grid-template-columns: 40px 1fr 40px; padding: var(--space-4) 4px; } .lichtbox__pfeil { width: 36px; height: 36px; font-size: 24px; } }
+
+/* Reiterleisten (Pino und Serie): aktiver Bereich bzw. aktive Figur dunkel gefüllt. */
+.reiterleiste a { cursor: pointer; }
+.reiterleiste a[aria-current="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.reiterleiste a[aria-current="true"] .chip__zahl { color: inherit; opacity: .75; }
+.sprungliste--figuren { margin-bottom: var(--space-3); }
+.sprungliste--figuren a { padding: 8px 20px; font-size: 15px; }
+.reiterleiste ~ * [hidden], .abschnitt[hidden], .figur[hidden] { display: none !important; }

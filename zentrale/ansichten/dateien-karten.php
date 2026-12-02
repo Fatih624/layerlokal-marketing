@@ -69,7 +69,7 @@ $archivForm = static function (array $pfade, string $aktion, string $text, strin
           <details class="karten-menue">
             <summary aria-label="Mehr">⋯</summary>
             <div class="karten-menue__liste">
-              <a href="<?= e($k['laden']) ?>">Herunterladen</a>
+              <a href="<?= e($k['laden']) ?>" download>Herunterladen <span class="hinweis">(Original, <?= e($k['endung']) ?>)</span></a>
               <?php if ($archivModus): ?>
                 <?= $archivForm([$k['pfad']], 'zurueckholen', 'Zurückholen', 'link-knopf') ?>
               <?php else: ?>

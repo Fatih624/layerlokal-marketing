@@ -2,7 +2,7 @@
   <h1 class="titel-1">Pino und Serie</h1>
   <p>„Pinos Nachbarschaft“: Charaktere, Orte, Konzepte und die Arbeit an den Folgen. Alles direkt aus dem Marketing-Repo.</p>
   <?php $reiter = 'material'; include __DIR__ . '/pino-reiter.php'; ?>
-  <nav class="sprungliste" aria-label="Abschnitte">
+  <nav class="sprungliste" aria-label="Abschnitte" data-reiter>
     <a href="#charaktere">Charaktere</a>
     <a href="#folgen">Drehbuch und Produktion</a>
     <?php foreach ($abschnitte as $a): ?><a href="#<?= e($a['anker']) ?>"><?= e($a['titel']) ?></a><?php endforeach; ?>
@@ -22,7 +22,7 @@
 <section class="abschnitt" id="charaktere">
   <h2 class="titel-2">Charaktere</h2>
   <p class="gedaempft">Ampel an jeder Datei: <span class="ampel-legende ampel-legende--gruen">Grün</span> besonders gut, <span class="ampel-legende ampel-legende--gelb">Gelb</span> weiterverfolgen, <span class="ampel-legende ampel-legende--rot">Rot</span> ignorieren. Grün steht vorne, Rot ausgegraut hinten. Nochmal klicken hebt die Bewertung auf. Was nicht gebraucht wird: über ⋯ → <strong>Archivieren</strong>, es landet im Reiter <a href="/archiv">Archiv</a>.</p>
-  <nav class="sprungliste sprungliste--klein" aria-label="Charaktere">
+  <nav class="sprungliste sprungliste--figuren" aria-label="Charaktere" data-reiter>
     <?php foreach ($charaktere as $c): ?><a href="#figur-<?= e(strtolower($c['name'])) ?>"><?= e($c['name']) ?></a><?php endforeach; ?>
   </nav>
   <?php foreach ($charaktere as $c): $fid = 'figur-' . strtolower($c['name']); ?>
