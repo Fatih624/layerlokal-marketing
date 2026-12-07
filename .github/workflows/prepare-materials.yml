@@ -1,0 +1,36 @@
+name: Marketing-Unterlagen vorbereiten
+on:
+  push:
+    branches: [work/marketing-materialien-import]
+    paths: ['.github/workflows/prepare-materials.yml']
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/work/marketing-materialien-import'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+      - name: Quellcode prüfen und auf separatem Branch sichern
+        shell: bash
+        run: |
+          set -euo pipefail
+          readonly patch="$GITHUB_WORKSPACE/LayerLokal-Marketing-Vertrieb.patch"
+          readonly out="$RUNNER_TEMP/marketing-materialien"
+          readonly ref='refs/heads/review/marketing-kataloge-folien'
+          echo "1cdbc52be9e459e413feef34ea6eea868507003834936a005809ad31d719ca90  $patch" | sha256sum --check
+          git fetch origin refs/heads/main
+          git worktree add --detach "$out" FETCH_HEAD
+          cd "$out"
+          git apply --index "$patch"
+          git diff --cached --check
+          test "$(git diff --cached --name-only | wc -l)" -eq 5
+          test -z "$(git diff --cached --name-only -- .github .htaccess .user.ini)"
+          for file in zentrale/index.php zentrale/ansichten/rahmen.php zentrale/ansichten/vertrieb.php zentrale/lib/vertrieb.php; do php -l "$file"; done
+          php -r 'function ansicht($n,$d) { extract($d); include "zentrale/ansichten/vertrieb.php"; } function e($s) { return htmlspecialchars($s); } function asset_version($s) { return "test"; } require "zentrale/lib/vertrieb.php"; seite_vertrieb(); seite_vertrieb("kunden","katalog"); seite_vertrieb("kunden","folien"); seite_vertrieb("anbieter","katalog"); seite_vertrieb("anbieter","folien");' > "$RUNNER_TEMP/marketing-render.html"
+          grep -q 'Kataloge und Folien' "$RUNNER_TEMP/marketing-render.html"
+          grep -q 'Folie 4' "$RUNNER_TEMP/marketing-render.html"
+          grep -q 'Einzelteile und Prototypen' "$RUNNER_TEMP/marketing-render.html"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Kataloge und Folien für Kunden und Druckanbieter ergänzen'
+          git push origin "HEAD:$ref"
