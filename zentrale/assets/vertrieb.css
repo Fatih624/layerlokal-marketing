@@ -1,0 +1,13 @@
+.vertrieb-raster,.vertrieb-material{display:grid;gap:var(--space-4)}
+.vertrieb-raster{grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
+.vertrieb-kopf .abzeichen{align-self:flex-start}
+.vertrieb-folien .vertrieb-blatt{min-height:clamp(12rem,36vw,22rem);justify-content:center;padding:clamp(1rem,5vw,3rem)}
+.vertrieb-folien .vertrieb-blatt p{max-width:39rem;font-size:clamp(1rem,2.4vw,1.35rem)}
+@media print{
+  .seitenleiste,.sprungmarke,.vertrieb-aktionen{display:none!important}
+  .seite,.inhalt,.vertrieb-material{display:block!important;padding:0!important;margin:0!important}
+  .vertrieb-kopf,.vertrieb-blatt{color:#172e29!important;background:#fff!important}
+  .vertrieb-kopf .abzeichen{display:none}
+  .vertrieb-blatt{break-inside:avoid;border:0;margin:0 0 1rem}
+  .vertrieb-folien .vertrieb-blatt+.vertrieb-blatt{break-before:page}
+}

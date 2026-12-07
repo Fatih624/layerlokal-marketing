@@ -3,6 +3,7 @@
 $navigation = [
     'uebersicht' => ['/', 'Übersicht'],
     'marke' => ['/marke', 'Marke und Logos'],
+    'vertrieb' => ['/vertrieb', 'Kataloge und Folien'],
     'pino' => ['/pino', 'Pino und Serie'],
     'videos' => ['/videos', 'Erklärvideos'],
     'moodboard' => ['/moodboard', 'Moodboard'],
