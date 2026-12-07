@@ -1,7 +1,7 @@
 <?php
 /** @var array $material */
 ?>
-<link rel="stylesheet" href="/zentrale/assets/vertrieb.css?v=<?= e(asset_version('vertrieb.css')) ?>">
+<link rel="stylesheet" href="/zentrale/assets/vertrieb.css?v=<?= (int) filemtime(__DIR__ . '/../assets/vertrieb.css') ?>">
 <header class="kopf vertrieb-kopf">
   <span class="abzeichen">Vorlagen · intern</span>
   <h1 class="titel-1"><?= e($titel) ?></h1>
