@@ -16,11 +16,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          readonly patch="$GITHUB_WORKSPACE/LayerLokal-Marketing-Vertrieb.patch"
+          readonly patch="$GITHUB_WORKSPACE/LayerLokal-Marketing-live.patch"
           readonly out="$RUNNER_TEMP/marketing-materialien"
-          readonly ref='refs/heads/review/marketing-kataloge-folien'
-          echo "1cdbc52be9e459e413feef34ea6eea868507003834936a005809ad31d719ca90  $patch" | sha256sum --check
-          git fetch origin refs/heads/main
+          readonly ref='refs/heads/review/marketing-kataloge-folien-hpanel'
+          echo "737ae1dd0cba9e5c95e9c2aafe924187637afb6b62dd75f710d1b3b70b809362  $patch" | sha256sum --check
+          git fetch origin refs/heads/zentrale
           git worktree add --detach "$out" FETCH_HEAD
           cd "$out"
           git apply --index "$patch"
