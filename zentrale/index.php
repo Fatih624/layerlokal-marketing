@@ -14,6 +14,7 @@ require __DIR__ . '/lib/seiten.php';
 require __DIR__ . '/lib/folgen.php';
 require __DIR__ . '/lib/katalog.php';
 require __DIR__ . '/lib/webstatistik.php';
+require __DIR__ . '/lib/vertrieb.php';
 
 sicherheits_header();
 sitzung_starten();
@@ -99,9 +100,15 @@ if (preg_match('#^/folge/(\d+)/zeichnung$#', $pfad, $m) && $methode === 'POST') 
     exit;
 }
 
+if (preg_match('#^/vertrieb/(kunden|anbieter)/(katalog|folien)$#', $pfad, $m)) {
+    seite_vertrieb($m[1], $m[2]);
+    exit;
+}
+
 match ($pfad) {
     '/' => seite_uebersicht(),
     '/marke' => seite_marke(),
+    '/vertrieb' => seite_vertrieb(),
     '/marke.zip' => seite_zip('Marke'),
     '/pino' => seite_pino(),
     '/stil' => seite_stil(),
