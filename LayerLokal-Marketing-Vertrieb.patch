@@ -1,0 +1,165 @@
+diff --git a/zentrale/ansichten/rahmen.php b/zentrale/ansichten/rahmen.php
+index f67c40a..035fd2f 100644
+--- a/zentrale/ansichten/rahmen.php
++++ b/zentrale/ansichten/rahmen.php
+@@ -3,6 +3,7 @@
+ $navigation = [
+     'uebersicht' => ['/', 'Übersicht'],
+     'marke' => ['/marke', 'Marke und Logos'],
++    'vertrieb' => ['/vertrieb', 'Kataloge und Folien'],
+     'pino' => ['/pino', 'Pino und Serie'],
+     'videos' => ['/videos', 'Erklärvideos'],
+     'moodboard' => ['/moodboard', 'Moodboard'],
+diff --git a/zentrale/ansichten/vertrieb.php b/zentrale/ansichten/vertrieb.php
+new file mode 100644
+index 0000000..f235c61
+--- /dev/null
++++ b/zentrale/ansichten/vertrieb.php
+@@ -0,0 +1,41 @@
++<?php
++/** @var array $material */
++?>
++<link rel="stylesheet" href="/zentrale/assets/vertrieb.css?v=<?= e(asset_version('vertrieb.css')) ?>">
++<header class="kopf vertrieb-kopf">
++  <span class="abzeichen">Vorlagen · intern</span>
++  <h1 class="titel-1"><?= e($titel) ?></h1>
++  <?php if ($zielgruppe === ''): ?>
++    <p class="gedaempft">Kurzunterlagen für zwei Zielgruppen. Vor dem Teilen bitte einmal gegenlesen.</p>
++  <?php else: ?>
++    <p class="gedaempft"><?= e($material[$zielgruppe]['intro']) ?></p>
++    <div class="aktionen vertrieb-aktionen">
++      <a class="knopf" href="/vertrieb">Zurück zu allen Unterlagen</a>
++      <span class="hinweis">Im Browser drucken oder als PDF speichern: Strg + P.</span>
++    </div>
++  <?php endif; ?>
++</header>
++<?php if ($zielgruppe === ''): ?>
++  <div class="vertrieb-raster">
++    <?php foreach ($material as $kennung => $gruppe): ?>
++      <section class="karte">
++        <h2 class="titel-2"><?= e($gruppe['name']) ?></h2>
++        <p><?= e($gruppe['intro']) ?></p>
++        <div class="aktionen">
++          <a class="knopf knopf--haupt" href="/vertrieb/<?= e($kennung) ?>/katalog">Katalog öffnen</a>
++          <a class="knopf" href="/vertrieb/<?= e($kennung) ?>/folien">Folien öffnen</a>
++        </div>
++      </section>
++    <?php endforeach; ?>
++  </div>
++<?php else: ?>
++  <div class="vertrieb-material <?= $format === 'folien' ? 'vertrieb-folien' : '' ?>">
++    <?php $nr = 0; foreach ($material[$zielgruppe][$format] as $headline => $inhalt): ?>
++      <article class="karte vertrieb-blatt">
++        <?php if ($format === 'folien'): ?><span class="hinweis">Folie <?= ++$nr ?></span><?php endif; ?>
++        <h2 class="titel-2"><?= e($headline) ?></h2>
++        <p><?= e($inhalt) ?></p>
++      </article>
++    <?php endforeach; ?>
++  </div>
++<?php endif; ?>
+diff --git a/zentrale/assets/vertrieb.css b/zentrale/assets/vertrieb.css
+new file mode 100644
+index 0000000..8de9c1a
+--- /dev/null
++++ b/zentrale/assets/vertrieb.css
+@@ -0,0 +1,13 @@
++.vertrieb-raster,.vertrieb-material{display:grid;gap:var(--space-4)}
++.vertrieb-raster{grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
++.vertrieb-kopf .abzeichen{align-self:flex-start}
++.vertrieb-folien .vertrieb-blatt{min-height:clamp(12rem,36vw,22rem);justify-content:center;padding:clamp(1rem,5vw,3rem)}
++.vertrieb-folien .vertrieb-blatt p{max-width:39rem;font-size:clamp(1rem,2.4vw,1.35rem)}
++@media print{
++  .seitenleiste,.sprungmarke,.vertrieb-aktionen{display:none!important}
++  .seite,.inhalt,.vertrieb-material{display:block!important;padding:0!important;margin:0!important}
++  .vertrieb-kopf,.vertrieb-blatt{color:#172e29!important;background:#fff!important}
++  .vertrieb-kopf .abzeichen{display:none}
++  .vertrieb-blatt{break-inside:avoid;border:0;margin:0 0 1rem}
++  .vertrieb-folien .vertrieb-blatt+.vertrieb-blatt{break-before:page}
++}
+diff --git a/zentrale/index.php b/zentrale/index.php
+index bdb9902..a58a7e0 100644
+--- a/zentrale/index.php
++++ b/zentrale/index.php
+@@ -14,6 +14,7 @@ require __DIR__ . '/lib/seiten.php';
+ require __DIR__ . '/lib/folgen.php';
+ require __DIR__ . '/lib/katalog.php';
+ require __DIR__ . '/lib/webstatistik.php';
++require __DIR__ . '/lib/vertrieb.php';
+ 
+ sicherheits_header();
+ sitzung_starten();
+@@ -99,9 +100,15 @@ if (preg_match('#^/folge/(\d+)/zeichnung$#', $pfad, $m) && $methode === 'POST')
+     exit;
+ }
+ 
++if (preg_match('#^/vertrieb/(kunden|anbieter)/(katalog|folien)$#', $pfad, $m)) {
++    seite_vertrieb($m[1], $m[2]);
++    exit;
++}
++
+ match ($pfad) {
+     '/' => seite_uebersicht(),
+     '/marke' => seite_marke(),
++    '/vertrieb' => seite_vertrieb(),
+     '/marke.zip' => seite_zip('Marke'),
+     '/pino' => seite_pino(),
+     '/stil' => seite_stil(),
+diff --git a/zentrale/lib/vertrieb.php b/zentrale/lib/vertrieb.php
+new file mode 100644
+index 0000000..12f40b9
+--- /dev/null
++++ b/zentrale/lib/vertrieb.php
+@@ -0,0 +1,53 @@
++<?php
++/** Vorlagen für Kundengespräche, geschützt durch den Haupt-Router. */
++declare(strict_types=1);
++
++function seite_vertrieb(string $zielgruppe = '', string $format = ''): void
++{
++    $material = [
++        'kunden' => [
++            'name' => 'Für Kunden',
++            'intro' => 'Vom Foto oder der Idee zum Druck in deiner Nähe.',
++            'katalog' => [
++                'Ersatz im Alltag' => 'Ein Knopf, eine Abdeckung oder ein Griff fehlt? Foto, Maße und Einsatzzweck helfen bei der Anfrage.',
++                'Ordnung und Deko' => 'Individuelle Halter, Schreibtisch-Organizer und kleine Deko können an den vorhandenen Platz angepasst werden.',
++                'Ideen und Prototypen' => 'Beschreib die Idee in eigenen Worten oder lade eine vorhandene 3D-Datei hoch. Eine Anfrage ist unverbindlich.',
++            ],
++            'folien' => [
++                'Dein Viertel druckt.' => 'LayerLokal verbindet dich mit Menschen, die in deiner Nähe 3D drucken.',
++                'Du brauchst keine 3D-Datei.' => 'Foto, Beschreibung und ungefähre Maße genügen für den Einstieg. Schreib dazu, wie viele Teile du brauchst.',
++                'Du entscheidest nach dem Angebot.' => 'Ein Anbieter schaut sich dein Projekt an und klärt Machbarkeit, Material, Zeit und Preis. Frag bei Bedarf nach.',
++                'Starte mit einem Teil.' => 'Such dir ein kleines Projekt, an dem du 3D-Druck ausprobieren möchtest. Starte dann deine unverbindliche Anfrage auf LayerLokal.',
++            ],
++        ],
++        'anbieter' => [
++            'name' => 'Für Druckanbieter',
++            'intro' => 'Lokale Anfragen passend zu deinem Drucker und deiner Zeit.',
++            'katalog' => [
++                'Einzelteile und Prototypen' => 'Schau nach, ob Material, Bauraum und Details zur Anfrage passen. Frag bei unklaren Maßen oder Belastungen nach.',
++                'Kleine Stückzahlen' => 'Gib an, welche Menge du mit deiner aktuellen Kapazität anbieten kannst. Schätze Druckzeit und Nacharbeit mit ein.',
++                'Dein Leistungsprofil' => 'Beschreib Drucker, Materialien, Farben und übliche Bearbeitungszeit. Einen genauen Abholort könnt ihr später direkt vereinbaren.',
++            ],
++            'folien' => [
++                'Mach deinen 3D-Drucker lokal sichtbar.' => 'LayerLokal bringt Anfragen von Menschen in deiner Nähe zu Druckanbietern.',
++                'Zeig, was du drucken kannst.' => 'Ein kurzes Profil mit Drucker, Materialien und Kapazität hilft Interessierten, das passende Angebot zu finden.',
++                'Du wählst die Projekte aus.' => 'Prüf Beschreibung, Maße und Dateien und klär offene Fragen. Biete nur an, was du zuverlässig umsetzen kannst.',
++                'Mit einer Anfrage anfangen.' => 'Richte dein Profil ein und probier deinen ersten Auftrag in kleinem Umfang aus.',
++            ],
++        ],
++    ];
++
++    if ($zielgruppe !== '' && !isset($material[$zielgruppe])) {
++        fehlerseite(404, 'Diese Verkaufsunterlage gibt es nicht.');
++    }
++
++    $titel = $zielgruppe === '' ? 'Kataloge und Folien'
++        : ($format === 'katalog' ? 'Katalog' : 'Folien') . ' · ' . $material[$zielgruppe]['name'];
++    ansicht('vertrieb', [
++        'titel' => $titel,
++        'aktiv' => 'vertrieb',
++        'material' => $material,
++        'zielgruppe' => $zielgruppe,
++        'format' => $format,
++    ]);
++}
