@@ -9,7 +9,7 @@
  */
 declare(strict_types=1);
 
-const ZENTRALE_VERSION = '1.1.1';
+const ZENTRALE_VERSION = '1.4.0';
 const SITZUNG_TAGE = 30;
 const ANMELDE_FENSTER_SEKUNDEN = 900;
 const ANMELDE_VERSUCHE = 10;
@@ -178,12 +178,58 @@ function schema_anlegen(PDO $db): void
             erstellt TEXT NOT NULL,
             geaendert TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS folgenboard (
+            id INTEGER PRIMARY KEY,
+            folge INTEGER NOT NULL,
+            art TEXT NOT NULL,
+            titel TEXT NOT NULL DEFAULT '',
+            bild TEXT NOT NULL DEFAULT '',
+            quelle TEXT NOT NULL DEFAULT '',
+            notiz TEXT NOT NULL DEFAULT '',
+            erstellt TEXT NOT NULL,
+            geaendert TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS storyboard (
+            id INTEGER PRIMARY KEY,
+            folge INTEGER NOT NULL,
+            nr INTEGER NOT NULL,
+            bild TEXT NOT NULL DEFAULT '',
+            titel TEXT NOT NULL DEFAULT '',
+            zeit TEXT NOT NULL DEFAULT '',
+            kamera TEXT NOT NULL DEFAULT '',
+            handlung TEXT NOT NULL DEFAULT '',
+            ton TEXT NOT NULL DEFAULT '',
+            erstellt TEXT NOT NULL,
+            geaendert TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS figurdateien (
+            id INTEGER PRIMARY KEY,
+            gruppe TEXT NOT NULL,
+            bereich TEXT NOT NULL DEFAULT '',
+            titel TEXT NOT NULL,
+            datei TEXT NOT NULL DEFAULT '',
+            erstellt TEXT NOT NULL,
+            geaendert TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS ampel (
+            pfad TEXT PRIMARY KEY,
+            wert TEXT NOT NULL,
+            geaendert TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS archiv (
+            pfad TEXT PRIMARY KEY,
+            archiviert TEXT NOT NULL
+        );
         CREATE TABLE IF NOT EXISTS anmeldeversuche (
             quelle TEXT PRIMARY KEY,
             ablauf INTEGER NOT NULL,
             anzahl INTEGER NOT NULL
         );
         SQL);
+
+    // Früher „Aus der Zentrale entfernt“ (Ampel-Wert „weg“): jetzt im Archiv.
+    $db->exec("INSERT OR IGNORE INTO archiv (pfad, archiviert) SELECT pfad, geaendert FROM ampel WHERE wert = 'weg';
+        DELETE FROM ampel WHERE wert = 'weg';");
 
     // Startbestand der Social-Media-Kanäle (Stand Social-Media/README.md, 26.11.2026).
     if ((int) $db->query('SELECT COUNT(*) FROM kanaele')->fetchColumn() === 0) {
@@ -377,6 +423,13 @@ function fehlerseite(int $code, string $text): never
 }
 
 /** Rendert eine Ansicht aus zentrale/ansichten mit dem gemeinsamen Rahmen. */
+/** Versionsanhang für CSS/JS aus dem Dateidatum, damit Browser nach jedem Deploy die neue Fassung laden. */
+function asset_version(string $datei): string
+{
+    $pfad = __DIR__ . '/../assets/' . basename($datei);
+    return ZENTRALE_VERSION . '-' . (is_file($pfad) ? (string) filemtime($pfad) : '0');
+}
+
 function ansicht(string $name, array $daten = [], bool $schlicht = false): void
 {
     header('Content-Type: text/html; charset=UTF-8');

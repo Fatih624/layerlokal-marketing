@@ -11,6 +11,8 @@ require __DIR__ . '/lib/anmeldung.php';
 require __DIR__ . '/lib/sammlungen.php';
 require __DIR__ . '/lib/dateien.php';
 require __DIR__ . '/lib/seiten.php';
+require __DIR__ . '/lib/folgen.php';
+require __DIR__ . '/lib/katalog.php';
 require __DIR__ . '/lib/webstatistik.php';
 require __DIR__ . '/lib/vertrieb.php';
 
@@ -85,6 +87,22 @@ if (preg_match('#^/vertrieb/(kunden|anbieter)/(katalog|folien)$#', $pfad, $m)) {
     seite_vertrieb($m[1], $m[2]);
     exit;
 }
+if ($pfad === '/ampel' && $methode === 'POST') {
+    seite_ampel_setzen();
+    exit;
+}
+if ($pfad === '/archiv' && $methode === 'POST') {
+    seite_archiv_setzen();
+    exit;
+}
+if (preg_match('#^/folge/(\d+)$#', $pfad, $m)) {
+    seite_folge((int) $m[1]);
+    exit;
+}
+if (preg_match('#^/folge/(\d+)/zeichnung$#', $pfad, $m) && $methode === 'POST') {
+    zeichnung_speichern((int) $m[1]);
+    exit;
+}
 
 match ($pfad) {
     '/' => seite_uebersicht(),
@@ -92,6 +110,8 @@ match ($pfad) {
     '/vertrieb' => seite_vertrieb(),
     '/marke.zip' => seite_zip('Marke'),
     '/pino' => seite_pino(),
+    '/stil' => seite_stil(),
+    '/archiv' => seite_archiv(),
     '/videos' => seite_videos(),
     '/moodboard' => seite_moodboard(),
     '/social' => seite_social(),

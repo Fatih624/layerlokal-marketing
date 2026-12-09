@@ -8,13 +8,63 @@ declare(strict_types=1);
 
 const BILD_TYPEN = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp', 'image/avif' => 'avif'];
 const BELEG_TYPEN = BILD_TYPEN + ['application/pdf' => 'pdf'];
+const FIGUR_TYPEN = BILD_TYPEN + ['video/mp4' => 'mp4', 'video/webm' => 'webm', 'video/quicktime' => 'mov', 'application/pdf' => 'pdf'];
 
+/**
+ * Moodboard-Bereiche, geordnet nach der FLOW-Formel aus Pinos Stil
+ * (Formen, Licht und Farbe, Oberfläche, Welt und Kamera).
+ * Schlüssel nie umbenennen: Sie stehen in der Datenbank.
+ * Langfassung des Stils: Pino-Konzepte/Pinos-Stil.md
+ */
 const MOODBOARD_BEREICHE = [
-    'figuren' => 'Figuren',
-    'orte' => 'Orte',
-    'licht' => 'Licht und Farbe',
+    'figuren' => 'F · Formen und Figuren',
+    'licht' => 'L · Licht und Farbe',
+    'oberflaeche' => 'O · Oberflächen und Material',
+    'orte' => 'W · Welt und Orte',
+    'kamera' => 'W · Kamera und Bildaufbau',
+    'mimik' => '2D-Mimik und Comic-Zeichen',
     'bewegung' => 'Bewegung',
     'marketing' => 'Marketing',
+];
+
+/** Die vier FLOW-Punkte: Frage zum Prüfen und die Antwort für Pino. */
+const FLOW = [
+    'F' => [
+        'name' => 'Formen',
+        'bereiche' => ['figuren'],
+        'frage' => 'Kantig oder rund? Erkennt man die Figur als schwarzen Schatten?',
+        'pino' => 'Chunky und lesbar: etwas größere Köpfe, vereinfachte Hände, Nebenfiguren aus Grundformen wie Pinos acht Schichten oder Rikos Würfel.',
+    ],
+    'L' => [
+        'name' => 'Licht und Farbe',
+        'bereiche' => ['licht'],
+        'frage' => 'Welche Grundstimmung, welche Akzente? Hebt sich die Figur vom Hintergrund ab?',
+        'pino' => 'Warmes, goldenes Licht. Creme, Holz und Sandstein als Grund, Akzente in Terrakotta, Salbei, Senf und Petrol. Helles Orange nur für Pinos Lichtimpuls.',
+    ],
+    'O' => [
+        'name' => 'Oberfläche',
+        'bereiche' => ['oberflaeche'],
+        'frage' => 'Wie fühlt sich die Welt an?',
+        'pino' => 'Taktil statt glänzend: matte Knete, Filz, gebürstetes Holz, Stoff mit Nähten. Kein Plastik, keine Spiegelungen.',
+    ],
+    'W' => [
+        'name' => 'Welt und Kamera',
+        'bereiche' => ['orte', 'kamera'],
+        'frage' => 'Wo spielt es, wie bewegt sich die Kamera?',
+        'pino' => 'Kleine Orte wie eine gebaute Miniatur: Werkstatt, Riegerplatz, Hinterhof. Kamera auf Augenhöhe der Figuren, sanfte Tiefenschärfe.',
+    ],
+];
+
+/** Kurzer Hinweis, worauf man bei einem Moodboard-Bereich achtet. */
+const MOODBOARD_HINWEISE = [
+    'figuren' => 'Silhouette, Proportionen, Grundformen. Passt die Figur als schwarzer Schatten?',
+    'licht' => 'Warme Grundstimmung, klare Akzentfarbe an der Figur. Farbcodes notieren, wenn etwas passt.',
+    'oberflaeche' => 'Knete, Filz, Holz, Stoff. Was sieht anfassbar aus, ohne zu glänzen?',
+    'orte' => 'Kleine, überschaubare Schauplätze, die sich als Miniatur bauen lassen.',
+    'kamera' => 'Perspektive, Tiefenschärfe, Bildaufbau. Auf welcher Höhe steht die Kamera?',
+    'mimik' => 'Unser Markenzeichen: gezeichnete Gesichter auf 3D-Köpfen, Action-Striche, Schweißtropfen.',
+    'bewegung' => 'Timing und Übertreibung. Wie federt, staucht oder hüpft etwas?',
+    'marketing' => 'Posts, Thumbnails, Plakate. Wie zeigen andere ihre Figuren und Serien?',
 ];
 
 function sammlungen(): array
@@ -73,12 +123,56 @@ function sammlungen(): array
             'felder' => [
                 'bild' => ['label' => 'Bild', 'typ' => 'datei', 'typen' => BILD_TYPEN, 'hilfe' => 'JPG, PNG, WebP oder GIF, höchstens 20 MB. Tipp: Bild im Browser speichern und hier hochladen.'],
                 'titel' => ['label' => 'Titel', 'typ' => 'text'],
-                'bereich' => ['label' => 'Bereich', 'typ' => 'auswahl', 'pflicht' => true, 'optionen' => MOODBOARD_BEREICHE],
+                'bereich' => ['label' => 'Bereich', 'typ' => 'auswahl', 'pflicht' => true, 'optionen' => MOODBOARD_BEREICHE, 'hilfe' => 'F, L, O und W sind die vier Punkte der FLOW-Formel (Pino und Serie → Stil).'],
                 'quelle' => ['label' => 'Quelle (Link)', 'typ' => 'url'],
-                'notiz' => ['label' => 'Was gefällt dir daran?', 'typ' => 'langtext'],
+                'notiz' => ['label' => 'Was gefällt dir daran?', 'typ' => 'langtext', 'hilfe' => 'Und was davon passt zu Pino? Zum Beispiel „Licht passt, Figuren zu glatt“.'],
+            ],
+        ],
+        // Arbeitsseite einer Folge (/folge/<nr>): Moodboard mit Bildern, Zeichnungen und Notizen
+        'folgenboard' => [
+            'tabelle' => 'folgenboard', 'einzahl' => 'Moodboard-Eintrag', 'anker' => '#moodboard', 'zurueck' => '/pino', 'folge_bezug' => true, 'sortierung' => 'id DESC',
+            'felder' => [
+                'folge' => ['label' => 'Folge', 'typ' => 'versteckt', 'standard' => '1'],
+                'art' => ['label' => 'Art', 'typ' => 'auswahl', 'pflicht' => true, 'optionen' => ['Bild', 'Notiz', 'Zeichnung'], 'standard' => 'Bild'],
+                'bild' => ['label' => 'Bild', 'typ' => 'datei', 'typen' => BILD_TYPEN, 'hilfe' => 'JPG, PNG, WebP oder GIF, höchstens 20 MB. Bei Notizen leer lassen.'],
+                'titel' => ['label' => 'Titel', 'typ' => 'text'],
+                'notiz' => ['label' => 'Notiz', 'typ' => 'langtext'],
+                'quelle' => ['label' => 'Quelle (Link)', 'typ' => 'url'],
+            ],
+        ],
+        // Eigene Dateien zu Charakteren und Bereichen unter „Pino und Serie“ (liegen privat auf dem Server, nicht im Repo)
+        'figurdateien' => [
+            'tabelle' => 'figurdateien', 'einzahl' => 'Datei', 'zurueck' => '/pino', 'aktiv' => 'pino', 'sortierung' => 'id DESC',
+            'felder' => [
+                'gruppe' => ['label' => 'Wohin', 'typ' => 'auswahl', 'pflicht' => true, 'optionen' => gruppen_namen()],
+                'bereich' => ['label' => 'Unterkategorie', 'typ' => 'text', 'hilfe' => 'Nur bei Charakteren, z. B. „Haare“ oder „Zielbilder“. Ein neuer Name legt eine neue Unterkategorie an.'],
+                'titel' => ['label' => 'Titel', 'typ' => 'text', 'pflicht' => true, 'hilfe' => 'Kurz und lesbar, z. B. „Haare: Seite, hinten, Seite“.'],
+                'datei' => ['label' => 'Datei', 'typ' => 'datei', 'pflicht' => true, 'typen' => FIGUR_TYPEN, 'max' => 200 * 1024 * 1024, 'hilfe' => 'Bild (JPG, PNG, WebP, GIF), Video (MP4, WebM, MOV) oder PDF, höchstens 200 MB.'],
+            ],
+        ],
+        'storyboard' => [
+            'tabelle' => 'storyboard', 'einzahl' => 'Storyboard-Bild', 'zurueck' => '/pino', 'folge_bezug' => true, 'anker' => '#storyboard', 'sortierung' => 'nr ASC, id ASC',
+            'felder' => [
+                'folge' => ['label' => 'Folge', 'typ' => 'versteckt', 'standard' => '1'],
+                'nr' => ['label' => 'Nummer', 'typ' => 'zahl', 'pflicht' => true, 'hilfe' => 'Reihenfolge im Storyboard. Zum Einschieben z. B. 25 zwischen 20 und 30.'],
+                'bild' => ['label' => 'Bild', 'typ' => 'datei', 'typen' => BILD_TYPEN, 'hilfe' => 'Skizze oder Standbild. Zeichnen geht direkt auf der Folgenseite.'],
+                'titel' => ['label' => 'Einstellung', 'typ' => 'text', 'hilfe' => 'Kurz, z. B. „Wagen kippt am Riegerplatz“.'],
+                'zeit' => ['label' => 'Zeit im Film', 'typ' => 'text', 'hilfe' => 'Z. B. 0:08–0:12.'],
+                'kamera' => ['label' => 'Kamera', 'typ' => 'text', 'hilfe' => 'Z. B. Halbtotale, Kamera auf Kinderhöhe, langsamer Schwenk.'],
+                'handlung' => ['label' => 'Was passiert', 'typ' => 'langtext'],
+                'ton' => ['label' => 'Ton und Dialog', 'typ' => 'langtext'],
             ],
         ],
     ];
+}
+
+/** Einträge einer Folge führen zurück auf deren Arbeitsseite. */
+function folge_rueckweg(array $s, array $werte): array
+{
+    if (!empty($s['folge_bezug'])) {
+        $s['zurueck'] = '/folge/' . max(1, (int) ($werte['folge'] ?? 1)) . ($s['anker'] ?? '');
+    }
+    return $s;
 }
 
 function sammlung(string $name): array
@@ -135,6 +229,10 @@ function seite_formular(string $name, ?int $id): void
             }
         }
     }
+    $s = folge_rueckweg($s, $werte);
+    if ($name === 'figurdateien') {
+        $s['zurueck'] = '/pino#' . gruppe_anker($werte['gruppe'] ?? '');
+    }
     $fehler = [];
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -177,6 +275,7 @@ function seite_formular(string $name, ?int $id): void
                     }
                     break;
                 case 'zahl':
+                case 'versteckt':
                     $wert = (int) $wert;
                     break;
             }
@@ -194,7 +293,7 @@ function seite_formular(string $name, ?int $id): void
             }
             $datei = $_FILES[$feld] ?? null;
             if (is_array($datei) && ($datei['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
-                $ergebnis = upload_annehmen($datei, $def['typen'], $name);
+                $ergebnis = upload_annehmen($datei, $def['typen'], $name, (int) ($def['max'] ?? MAX_UPLOAD_BYTES));
                 if (str_starts_with($ergebnis, 'FEHLER:')) {
                     $fehler[$feld] = substr($ergebnis, 7);
                 } else {
@@ -204,6 +303,15 @@ function seite_formular(string $name, ?int $id): void
                     }
                 }
             }
+        }
+        if ($name === 'figurdateien' && empty($speichern['datei']) && empty($eintrag['datei']) && !isset($fehler['datei'])) {
+            $fehler['datei'] = 'Bitte eine Datei auswählen.';
+        }
+        if ($name === 'folgenboard' && empty($speichern['bild']) && empty($eintrag['bild']) && ($speichern['titel'] ?? '') === '' && ($speichern['notiz'] ?? '') === '' && !isset($fehler['bild'])) {
+            $fehler['notiz'] = 'Bitte ein Bild hochladen oder eine Notiz schreiben.';
+        }
+        if (!empty($s['folge_bezug']) && !isset(FOLGEN[(int) ($speichern['folge'] ?? 0)])) {
+            fehlerseite(400, 'Diese Folge gibt es nicht.');
         }
         if ($name === 'moodboard' && empty($speichern['bild']) && empty($eintrag['bild']) && ($speichern['quelle'] ?? '') === '' && !isset($fehler['bild'])) {
             $fehler['bild'] = 'Bitte ein Bild hochladen oder einen Link angeben.';
@@ -237,7 +345,7 @@ function seite_formular(string $name, ?int $id): void
 
     ansicht('formular', [
         'titel' => ($id === null ? 'Neu: ' : 'Bearbeiten: ') . $s['einzahl'],
-        'aktiv' => ltrim($s['zurueck'], '/'),
+        'aktiv' => !empty($s['folge_bezug']) ? 'pino' : ($s['aktiv'] ?? ltrim($s['zurueck'], '/')),
         'sammlung' => $s,
         'id' => $id,
         'eintrag' => $eintrag,
@@ -251,6 +359,12 @@ function seite_loeschen(string $name, int $id): void
     csrf_pruefen();
     $s = sammlung($name);
     $eintrag = eintrag_laden($s, $id);
+    $s = folge_rueckweg($s, $eintrag);
+    if ($name === 'figurdateien') {
+        $s['zurueck'] = '/pino#' . gruppe_anker((string) $eintrag['gruppe']);
+        db()->prepare('DELETE FROM ampel WHERE pfad = ?')->execute(['upload:' . $id]);
+        db()->prepare('DELETE FROM archiv WHERE pfad = ?')->execute(['upload:' . $id]);
+    }
     db()->prepare('DELETE FROM ' . $s['tabelle'] . ' WHERE id = ?')->execute([$id]);
     foreach ($s['felder'] as $feld => $def) {
         if ($def['typ'] === 'datei' && !empty($eintrag[$feld])) {
@@ -264,7 +378,7 @@ function seite_loeschen(string $name, int $id): void
 // ------------------------------------------------------------ Hochgeladene Dateien
 
 /** Prüft und speichert einen Upload; liefert den gespeicherten Namen oder „FEHLER:…“. */
-function upload_annehmen(array $datei, array $typen, string $sammlung): string
+function upload_annehmen(array $datei, array $typen, string $sammlung, int $max = MAX_UPLOAD_BYTES): string
 {
     $fehlercode = (int) ($datei['error'] ?? UPLOAD_ERR_NO_FILE);
     if ($fehlercode === UPLOAD_ERR_INI_SIZE || $fehlercode === UPLOAD_ERR_FORM_SIZE) {
@@ -273,8 +387,8 @@ function upload_annehmen(array $datei, array $typen, string $sammlung): string
     if ($fehlercode !== UPLOAD_ERR_OK || !is_uploaded_file((string) $datei['tmp_name'])) {
         return 'FEHLER:Die Datei konnte nicht hochgeladen werden.';
     }
-    if ((int) $datei['size'] > MAX_UPLOAD_BYTES) {
-        return 'FEHLER:Die Datei ist größer als 20 MB.';
+    if ((int) $datei['size'] > $max) {
+        return 'FEHLER:Die Datei ist größer als ' . (int) ($max / 1024 / 1024) . ' MB.';
     }
     $mime = (string) (new finfo(FILEINFO_MIME_TYPE))->file((string) $datei['tmp_name']);
     if (!isset($typen[$mime])) {

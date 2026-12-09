@@ -4,18 +4,66 @@
  */
 declare(strict_types=1);
 
-/** Galerien im Bereich „Pino und Serie“: Titel, Ordner, nur oberste Ebene? */
+/** Charaktere stehen in Pino-Produktion/Assets/Charaktere/katalog.json (siehe lib/katalog.php). */
+
+/**
+ * Weitere Galerien im Bereich „Pino und Serie“.
+ * „weglassen“ ist ein regulärer Ausdruck für Dateinamen, die hier nicht erscheinen (z. B. weil sie bei den Charakteren stehen).
+ */
 const PINO_ABSCHNITTE = [
-    ['Pino, das Original', 'Pino-Original', false, 'Verbindliche Vektorfigur und Gesten. Für alles, was Pino zeigt, zuerst hier schauen.'],
-    ['Figuren', 'Produktionsleitstelle/Studio/figuren', true, 'Figurenblätter der Serie als Bild und PDF.'],
-    ['Konzepte und Storyboards', 'Pino-Konzepte', true, 'Konzeptheft, Storyboards, Mimik und Werkstattszene.'],
-    ['Meshy-Vorlagen', 'Pino-Konzepte/Meshy-Referenzen', true, 'T-Pose-Vorlagen für die 3D-Modelle.'],
-    ['Orte und Entwürfe', 'Pino-Konzepte/Entwuerfe-Vater-und-Sohn', true, 'Ortsstudie Riegerplatz und neue Figuren.'],
-    ['Grease-Pencil-Tests', 'Pino-Konzepte/Grease-Pencil', true, 'Gezeichnete Mimik in Blender.'],
-    ['Drehbuch und Produktion', 'Pino-Produktion', true, 'Produktionsstand der Pilotfolge „Das vierte Rad“.'],
-    ['Drehbuch', 'Pino-Produktion/Drehbuch', true, 'Sekundengenaues Drehbuch der Pilotfolge.'],
-    ['Mechanikprüfung', 'Pino-Produktion/Mechanik', true, 'Geprüfte Bollerwagen-Mechanik.'],
+    ['titel' => 'Orte', 'ordner' => 'Pino-Konzepte/Entwuerfe-Vater-und-Sohn', 'quellen' => ['Pino-Konzepte/Entwuerfe-Vater-und-Sohn'],
+        'weglassen' => '/T-Pose/i', 'text' => 'Schauplätze der Serie, zuerst der Riegerplatz in Darmstadt.'],
+    ['titel' => 'Konzepte', 'ordner' => 'Pino-Konzepte', 'flach' => true, 'quellen' => ['Pino-Konzepte'],
+        'weglassen' => '/^(Pino-Mimik|Pino-Figurenansichten|Pino-Storyboard.*|LayerLokal-Pino-Konzeptbuch-Mina)\./', 'text' => 'Konzeptheft, Werkstattszene und Stil-Grundlagen.'],
+    ['titel' => 'Weitere Figuren', 'ordner' => 'Pino-Konzepte/Meshy-Referenzen',
+        'quellen' => ['Pino-Konzepte/Meshy-Referenzen', 'Pino-Konzepte/Entwuerfe-Vater-und-Sohn/Sohn-T-Pose.png', 'Pino-Konzepte/Entwuerfe-Vater-und-Sohn/Vater-T-Pose-v2.png'],
+        'weglassen' => '/^(Mina|Pino|Riko|Jan)-/', 'text' => 'T-Pose-Vorlagen für Figuren, die noch keine eigene Sparte haben.'],
+    ['titel' => 'Grease-Pencil-Tests', 'ordner' => 'Pino-Konzepte/Grease-Pencil', 'flach' => true, 'quellen' => ['Pino-Konzepte/Grease-Pencil'],
+        'weglassen' => '/^Mina-/', 'text' => 'Gezeichnete Mimik in Blender.'],
 ];
+
+/** Folgen der Serie. Jede Folge hat eine eigene Arbeitsseite unter /folge/<nr>. */
+const FOLGEN = [
+    1 => [
+        'titel' => 'Das vierte Rad',
+        'text' => 'Pilotfolge, 90 Sekunden: Der Bollerwagen verliert ein Rad, die Nachbarschaft druckt ein neues.',
+        'drehbuch' => 'Pino-Produktion/Drehbuch/Das-vierte-Rad-90-Sekunden.md',
+        // Hier legt Claude neue Storyboard-Entwürfe als Bilder ab; sie erscheinen automatisch auf der Folgenseite.
+        'storyboard_ordner' => 'Pino-Produktion/Folge-01/Storyboard',
+        'storyboard_alt' => ['Pino-Konzepte/Pino-Storyboard-v3.png', 'Pino-Konzepte/Pino-Storyboard-v2.png', 'Pino-Konzepte/Pino-Storyboard.png'],
+        'unterlagen' => ['Pino-Produktion/Projektstart.md', 'Pino-Produktion/Drehbuch', 'Pino-Produktion/Mechanik', 'Pino-Produktion/Blender'],
+    ],
+];
+
+/** Dateien aus Ordnern (rekursiv oder flach) und Einzeldateien, ohne Doppelte. */
+function dateien_aus(array $quellen, bool $flach = false, string $weglassen = ''): array
+{
+    $ergebnis = [];
+    foreach ($quellen as $quelle) {
+        $pfad = repo_datei($quelle);
+        if ($pfad === null) {
+            continue;
+        }
+        if (is_dir($pfad)) {
+            $liste = $flach
+                ? array_values(array_filter(ordner_inhalt($quelle), static fn ($d) => !$d['ordner']))
+                : dateien_rekursiv($quelle);
+        } elseif (is_file($pfad)) {
+            $name = basename($quelle);
+            $liste = [['name' => $name, 'pfad' => $quelle, 'ordner' => false, 'groesse' => (int) filesize($pfad),
+                'bild' => in_array(strtolower(pathinfo($name, PATHINFO_EXTENSION)), BILD_ENDUNGEN, true)]];
+        } else {
+            continue;
+        }
+        foreach ($liste as $d) {
+            if ($d['name'] === 'README.md' || ($weglassen !== '' && preg_match($weglassen, $d['name']))) {
+                continue;
+            }
+            $ergebnis[$d['pfad']] = $d;
+        }
+    }
+    return array_values($ergebnis);
+}
 
 function seite_uebersicht(): void
 {
@@ -71,26 +119,33 @@ function seite_marke(): void
     ]);
 }
 
-function seite_pino(): void
+/** Die Galerien aus PINO_ABSCHNITTE mit ihren Karten. */
+function pino_abschnitte(): array
 {
     $abschnitte = [];
-    foreach (PINO_ABSCHNITTE as [$titel, $ordner, $flach, $text]) {
-        if (repo_datei($ordner) === null) {
-            continue;
-        }
-        $dateien = $flach
-            ? array_values(array_filter(ordner_inhalt($ordner), static fn ($d) => !$d['ordner']))
-            : dateien_rekursiv($ordner);
-        if (!$dateien) {
-            continue;
-        }
-        $abschnitte[] = [
-            'titel' => $titel, 'ordner' => $ordner, 'text' => $text,
-            'bilder' => array_values(array_filter($dateien, static fn ($d) => $d['bild'])),
-            'andere' => array_values(array_filter($dateien, static fn ($d) => !$d['bild'] && $d['name'] !== 'README.md')),
-        ];
+    foreach (PINO_ABSCHNITTE as $a) {
+        $dateien = [...dateien_aus($a['quellen'], !empty($a['flach']), $a['weglassen'] ?? ''), ...eigene_dateien($a['titel'])];
+        $abschnitte[] = ['titel' => $a['titel'], 'anker' => gruppe_anker($a['titel']), 'ordner' => $a['ordner'], 'text' => $a['text'], 'karten' => karten($dateien)];
     }
-    ansicht('pino', ['titel' => 'Pino und Serie', 'aktiv' => 'pino', 'abschnitte' => $abschnitte]);
+    return $abschnitte;
+}
+
+function seite_pino(): void
+{
+    $charaktere = charaktere_laden();
+    $abschnitte = pino_abschnitte();
+    $folgen = [];
+    foreach (FOLGEN as $nr => $f) {
+        $folgen[] = ['nr' => $nr, 'titel' => $f['titel'], 'text' => $f['text'], 'panels' => folge_zaehlen('storyboard', $nr), 'board' => folge_zaehlen('folgenboard', $nr)];
+    }
+    ansicht('pino', ['titel' => 'Pino und Serie', 'aktiv' => 'pino', 'charaktere' => $charaktere, 'abschnitte' => $abschnitte, 'folgen' => $folgen]);
+}
+
+function folge_zaehlen(string $tabelle, int $nr): int
+{
+    $abfrage = db()->prepare('SELECT COUNT(*) FROM ' . $tabelle . ' WHERE folge = ?');
+    $abfrage->execute([$nr]);
+    return (int) $abfrage->fetchColumn();
 }
 
 function youtube_id(string $url): ?string
@@ -114,6 +169,40 @@ function seite_moodboard(): void
         ? eintraege('moodboard', 'bereich = ?', [$bereich])
         : eintraege('moodboard');
     ansicht('moodboard', ['titel' => 'Moodboard', 'aktiv' => 'moodboard', 'eintraege' => $eintraege, 'bereich' => $bereich]);
+}
+
+/** Pinos Stil: Art Direction aus Pino-Konzepte/Pinos-Stil.md, dazu Farben und Referenzbilder. */
+const STIL_DATEI = 'Pino-Konzepte/Pinos-Stil.md';
+const STIL_REFERENZEN = [
+    ['Pino-Konzepte/Pino-Werkstatt.png', 'Maßstab für Licht, Material und Figuren'],
+    ['Pino-Konzepte/Grease-Pencil/Mina-und-Sami-Gesichtsstil.png', 'Gezeichnete Gesichter im Serienlook'],
+    ['Pino-Konzepte/Pino-Mimik.png', 'Pinos Mimik'],
+    ['Pino-Konzepte/Pino-Figurenansichten.png', 'Pino von vorne, Seite und schräg'],
+];
+
+function seite_stil(): void
+{
+    $datei = repo_datei(STIL_DATEI);
+    $text = $datei !== null ? (string) file_get_contents($datei) : '';
+    $farben = [];
+    if (preg_match_all('/^\|\s*([^|]+?)\s*\|\s*`(#[0-9A-Fa-f]{6})`\s*\|\s*([^|]+?)\s*\|/m', $text, $treffer, PREG_SET_ORDER)) {
+        foreach ($treffer as $t) {
+            $farben[] = ['name' => $t[1], 'code' => $t[2], 'wofuer' => $t[3]];
+        }
+    }
+    $referenzen = [];
+    foreach (STIL_REFERENZEN as [$pfad, $text2]) {
+        if (repo_datei($pfad) !== null) {
+            $referenzen[] = ['pfad' => $pfad, 'text' => $text2];
+        }
+    }
+    ansicht('stil', [
+        'titel' => 'Stil · Pino und Serie',
+        'aktiv' => 'pino',
+        'html' => $text !== '' ? markdown($text, dirname(STIL_DATEI)) : '',
+        'farben' => $farben,
+        'referenzen' => $referenzen,
+    ]);
 }
 
 function seite_social(): void
