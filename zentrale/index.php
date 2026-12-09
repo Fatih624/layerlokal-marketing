@@ -14,6 +14,7 @@ require __DIR__ . '/lib/seiten.php';
 require __DIR__ . '/lib/folgen.php';
 require __DIR__ . '/lib/katalog.php';
 require __DIR__ . '/lib/webstatistik.php';
+require __DIR__ . '/lib/vertrieb.php';
 
 sicherheits_header();
 sitzung_starten();
@@ -82,6 +83,10 @@ if (preg_match('#^/upload/([a-z]+)/(\d+)/([a-z_]+)$#', $pfad, $m)) {
     exit;
 }
 
+if (preg_match('#^/vertrieb/(kunden|anbieter)/(katalog|folien)$#', $pfad, $m)) {
+    seite_vertrieb($m[1], $m[2]);
+    exit;
+}
 if ($pfad === '/ampel' && $methode === 'POST') {
     seite_ampel_setzen();
     exit;
@@ -102,6 +107,7 @@ if (preg_match('#^/folge/(\d+)/zeichnung$#', $pfad, $m) && $methode === 'POST') 
 match ($pfad) {
     '/' => seite_uebersicht(),
     '/marke' => seite_marke(),
+    '/vertrieb' => seite_vertrieb(),
     '/marke.zip' => seite_zip('Marke'),
     '/pino' => seite_pino(),
     '/stil' => seite_stil(),
