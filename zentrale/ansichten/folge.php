@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/folge-skizzen.php';
 $folgeNr = (int) $folge['nr'];
 $abschnitte = [];
 $szenen = [];
@@ -88,7 +89,7 @@ $panelKarte = static function (array $panel): void { ?>
     <h2 class="titel-2">2 · Drehbuch &amp; Storyboard</h2>
     <a href="/eintrag/storyboard/neu?folge=<?= $folgeNr ?>&amp;nr=<?= (int) $naechsteNr ?>">Storyboard-Bild hinzufügen</a>
   </div>
-  <p class="gedaempft" id="storyboard">Links das Drehbuch, rechts die passende Einstellung. Beim Hochladen ordnet das Feld „Zeit im Film“ das Bild der Startsekunde zu, z. B. 00:08. Sprechblasen übernehmen den Dialog aus dem Drehbuch.</p>
+  <p class="gedaempft" id="storyboard">Links das Drehbuch, rechts die passende Einstellung. Beim Hochladen ordnet das Feld „Zeit im Film“ das Bild der Startsekunde zu, z. B. 00:08. Sprechblasen übernehmen den Dialog aus dem Drehbuch. Die Skizzen dienen als Arbeitsbilder und werden durch zugeordnete eigene Bilder ersetzt.</p>
   <?php if ($abschnitte): ?>
     <table role="table" class="folge-tabelle" aria-label="Drehbuch und Storyboard nach Sekunden">
       <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Zeit</th><th role="columnheader" scope="col">Bild und Handlung</th><th role="columnheader" scope="col">Ton / Dialog</th><th role="columnheader" scope="col">Storyboard</th></tr></thead>
@@ -103,7 +104,11 @@ $panelKarte = static function (array $panel): void { ?>
               <td role="cell" class="folge-ton"><?= e($ton) ?></td>
               <td role="cell" class="folge-story">
                 <?php foreach ($bilderNachZeit[$zeit] ?? [] as $panel): $panelKarte($panel); endforeach; ?>
-                <?php if (!isset($bilderNachZeit[$zeit])): ?><span class="folge-bildnotiz">Bild offen</span><?php endif; ?>
+                <?php if (!array_filter($bilderNachZeit[$zeit] ?? [], static fn (array $panel): bool => $panel['bild'] !== '')): ?>
+                  <?php if ($folgeNr === 1): ?>
+                    <figure class="folge-panel"><?= pino_skizze((int) substr($zeit, 0, 2) * 60 + (int) substr($zeit, 3)) ?></figure>
+                  <?php else: ?><span class="folge-bildnotiz">Bild offen</span><?php endif; ?>
+                <?php endif; ?>
                 <?php if ($sprache): ?>
                   <p class="folge-sprechblase"><strong><?= e($rede[1]) ?></strong><span>„<?= e($rede[2]) ?>“</span></p>
                 <?php endif; ?>
